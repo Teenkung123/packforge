@@ -69,7 +69,8 @@ The feature can be configured through `config/packforge.json` or PackForge's in-
 
 | Minecraft | Java | Fabric | Forge | NeoForge | Feature level |
 |---|---:|---|---|---|---|
-| 26.1-26.3 | 25 | Yes | 26.1-26.2 only | Yes | Stable, full feature set |
+| 26.4 | 25 | Yes | Yes | Yes | Stable, full feature set |
+| 26.1-26.3 | 25 | Yes | Yes | Yes | Stable, full feature set |
 | 1.21.1 | 21 | Yes | Yes | Yes | Beta, full Reload feature tab |
 | 1.21.4 | 21 | Yes | Yes | Yes | Beta, full Reload feature tab |
 | 1.21.8 | 21 | Yes | Yes | Yes | Beta, full Reload feature tab |
@@ -84,7 +85,8 @@ PackForge requires the minimum loader versions shown below. Fabric and NeoForge 
 
 | Minecraft | Fabric Loader | Forge | NeoForge |
 |---|---:|---:|---:|
-| 26.1-26.3 | 0.19.5 | 62.0.0 for 26.1-26.2 | 26.1.0.1-beta |
+| 26.4 | 0.20.1 | 67.0.0 | 26.4.0.4-beta |
+| 26.1-26.3 | 0.19.5 | 62.0.0 for 26.1-26.2, 66.1.11 for 26.3 | 26.1.0.1-beta |
 | 1.21.1 | 0.19.2 | 52.0.0 | 21.1.250 |
 | 1.21.4 | 0.19.2 | 54.0.0 | 21.4.157 |
 | 1.21.8 | 0.19.2 | 58.0.0 | 21.8.54 |
@@ -100,7 +102,7 @@ PackForge is client-side only and does not need to be installed on the server.
 3. Place the PackForge JAR in the instance's `mods` folder.
 4. Launch Minecraft once to generate the configuration file.
 
-PackForge's Fabric build uses Fabric Loader directly and does not require Fabric API. Mod Menu is an optional configuration-screen integration. MixinExtras is supplied by the required Fabric/NeoForge loader or embedded in the Forge JAR.
+PackForge's reload features use Fabric Loader directly. On Minecraft 26.4, Fabric API registers PackForge's settings translations and cog texture. A loader-only installation shows a PF button and translation keys. Mod Menu is an optional configuration-screen integration. MixinExtras is supplied by the required Fabric/NeoForge loader or embedded in the Forge JAR.
 
 ## Configuration
 
@@ -195,9 +197,9 @@ Run these commands from the repository root:
 
 | Command | Result |
 |---|---|
-| `.\gradlew.bat build` | Build, test, and verify all 17 supported artifacts. |
+| `.\gradlew.bat build` | Build, test, and verify all 21 supported artifacts. |
 | `.\gradlew.bat buildAllSupported` | Same full build as `build`. |
-| `.\gradlew.bat :buildTarget -Ppackforge_target=mc26_1_to_26_3 --configure-on-demand` | Build, test, and verify the combined 26.1-26.3 Fabric and NeoForge target. |
+| `.\gradlew.bat :buildTarget -Ppackforge_target=mc26_4 --configure-on-demand` | Build, test, and verify all three Minecraft 26.4 JARs. |
 | `.\gradlew.bat :verifyExistingArtifacts --configure-on-demand` | Verify existing final JARs without configuring loader builds. |
 | `.\gradlew.bat :clean --configure-on-demand` | Remove current and older build outputs while preserving source, caches, logs, and development clients. |
 
