@@ -24,7 +24,7 @@ final class MixinExtrasContract {
     private static final String INIT = "mixinextras.init.mixins.json";
     private static final Map<String, String> NEO_MINIMUMS = Map.of(
             "mc1_21_1", "21.1.250", "mc1_21_4", "21.4.157", "mc1_21_8", "21.8.54",
-            "mc1_21_11", "21.11.45", "mc26_1_to_26_3", "26.1.0.1-beta");
+            "mc1_21_11", "21.11.45", "mc26_1_to_26_3", "26.1.0.1-beta", "mc26_4", "26.4.0.4-beta");
 
     private MixinExtrasContract() {}
 
@@ -55,6 +55,7 @@ final class MixinExtrasContract {
 
     private static String verifiedVersion(String targetKey, String platform, boolean bundled) {
         if (bundled) return "0.5.4";
+        if (targetKey.equals("mc26_4")) return "0.5.5";
         if (targetKey.equals("mc26_1_to_26_3") && platform.equals("fabric")) return "0.5.5";
         return platform.equals("neoforge") ? "0.5.3" : "0.5.4";
     }

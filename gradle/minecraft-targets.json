@@ -141,6 +141,80 @@
       }
     },
     {
+      "key": "mc26_4",
+      "taskSuffix": "Mc26_4",
+      "minecraftVersion": "26.4",
+      "artifactMinecraft": "26.4",
+      "gameVersions": ["26.4"],
+      "apiAdapter": "mc26",
+      "javaVersion": 25,
+      "mixinCompatibility": "JAVA_21",
+      "legacyApi": false,
+      "packMetadata": {
+        "schema": "range",
+        "minFormat": [104, 0],
+        "maxFormat": [104, 0]
+      },
+      "mixinConfigs": {
+        "main": "packforge.fabric.mixins.json",
+        "client": "packforge.fabric.client.mixins.json"
+      },
+      "capabilities": [
+        "RESOURCE_PACK_INDEX",
+        "RESOURCE_READ_REUSE",
+        "ZIP_READ_POOL",
+        "LOADER_TIMINGS",
+        "RELOAD_LISTENER_TIMINGS",
+        "SHADER_STALL_DIAGNOSTICS",
+        "IMMEDIATELY_FAST_FONT_ATLAS_COMPAT",
+        "LOADING_STATUS_OVERLAY",
+        "LOADING_FADE_CONTROL",
+        "RELOAD_SUMMARY_TOAST",
+        "MODEL_UV_TRANSPARENCY_CLAMP",
+        "FONT_RELOAD_DIAGNOSTICS",
+        "FONT_PROVIDER_PRESELECTION",
+        "ATLAS_PHASE_TIMINGS",
+        "ATLAS_MIP_PARALLEL",
+        "ATLAS_DECODE_BATCHING",
+        "MODEL_PARSE_BATCHING",
+        "MODEL_PARSE_TIMINGS",
+        "ATLAS_RETRY",
+        "STARTUP_OPTIMIZER",
+        "STARTUP_TIMINGS",
+        "STARTUP_STATUS_OVERLAY",
+        "STARTUP_EXECUTOR_TUNING",
+        "STARTUP_ASYNC_DATA",
+        "STARTUP_ASYNC_CLASS_SCAN",
+        "STARTUP_ASYNC_FONT_ATLAS"
+      ],
+      "platforms": {
+        "fabric": {
+          "maxArtifactBytes": 500000,
+          "maturity": "stable",
+          "versionSuffix": "",
+          "loaderVersion": "0.20.1",
+          "loaderDependency": ">=0.20.1",
+          "fabricApiVersion": "0.169.3+26.4",
+          "minecraftDependency": "=26.4",
+          "mappingMode": "official",
+          "accessWidener": "versions/mc26/fabric/src/main/resources/packforge.accesswidener",
+          "fabricMixinVersion": "0.17.5+mixin.0.8.7",
+          "mixinExtras": {"provider": "loader", "version": "0.5.5"},
+          "modMenuVersion": "22.0.0-rc.1",
+          "modMenuEntrypoint": true
+        },
+        "neoforge": {
+          "maxArtifactBytes": 500000,
+          "maturity": "stable",
+          "versionSuffix": "",
+          "version": "26.4.0.4-beta",
+          "mixinExtras": {"provider": "loader", "version": "0.5.5"},
+          "versionRange": "[26.4.0.4-beta,26.5)",
+          "minecraftVersionRange": "[26.4]"
+        }
+      }
+    },
+    {
       "key": "mc26_3",
       "taskSuffix": "Mc26_3",
       "minecraftVersion": "26.3",
