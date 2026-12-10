@@ -141,6 +141,64 @@
       }
     },
     {
+      "key": "mc26_3",
+      "taskSuffix": "Mc26_3",
+      "minecraftVersion": "26.3",
+      "artifactMinecraft": "26.3",
+      "gameVersions": ["26.3"],
+      "apiAdapter": "mc26",
+      "javaVersion": 25,
+      "mixinCompatibility": "JAVA_21",
+      "legacyApi": false,
+      "packMetadata": {
+        "schema": "range",
+        "minFormat": [97, 1],
+        "maxFormat": [97, 1]
+      },
+      "mixinConfigs": {
+        "main": "packforge.fabric.mixins.json",
+        "client": "packforge.fabric.client.mixins.json"
+      },
+      "capabilities": [
+        "RESOURCE_PACK_INDEX",
+        "RESOURCE_READ_REUSE",
+        "ZIP_READ_POOL",
+        "LOADER_TIMINGS",
+        "RELOAD_LISTENER_TIMINGS",
+        "SHADER_STALL_DIAGNOSTICS",
+        "IMMEDIATELY_FAST_FONT_ATLAS_COMPAT",
+        "LOADING_STATUS_OVERLAY",
+        "LOADING_FADE_CONTROL",
+        "RELOAD_SUMMARY_TOAST",
+        "MODEL_UV_TRANSPARENCY_CLAMP",
+        "FONT_RELOAD_DIAGNOSTICS",
+        "FONT_PROVIDER_PRESELECTION",
+        "ATLAS_PHASE_TIMINGS",
+        "ATLAS_MIP_PARALLEL",
+        "ATLAS_DECODE_BATCHING",
+        "MODEL_PARSE_BATCHING",
+        "MODEL_PARSE_TIMINGS",
+        "ATLAS_RETRY",
+        "STARTUP_OPTIMIZER",
+        "STARTUP_TIMINGS",
+        "STARTUP_STATUS_OVERLAY",
+        "STARTUP_EXECUTOR_TUNING",
+        "STARTUP_ASYNC_DATA",
+        "STARTUP_ASYNC_CLASS_SCAN",
+        "STARTUP_ASYNC_FONT_ATLAS"
+      ],
+      "platforms": {
+        "forge": {
+          "maxArtifactBytes": 825000,
+          "maturity": "stable",
+          "versionSuffix": "",
+          "version": "26.3-66.1.11",
+          "versionRange": "[66.1.11,67)",
+          "minecraftVersionRange": "[26.3]"
+        }
+      }
+    },
+    {
       "key": "mc1_21_1",
       "sharedAdapters": ["mc1_21_shared"],
       "taskSuffix": "Mc1_21_1",

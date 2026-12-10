@@ -242,6 +242,7 @@ class ReleasePreparationTests(unittest.TestCase):
                 ("mc26_1_to_26_2", "forge"),
                 ("mc26_1_to_26_3", "fabric"),
                 ("mc26_1_to_26_3", "neoforge"),
+                ("mc26_3", "forge"),
             ],
             [(row["target"], row["loader"]) for row in rows],
         )
@@ -294,9 +295,9 @@ class ReleasePreparationTests(unittest.TestCase):
         )
         self.assertEqual(
             [
-                "packforge-forge-1.4.1-mc26.1-26.2.jar",
                 "packforge-fabric-1.4.1-mc26.1-26.3.jar",
                 "packforge-neoforge-1.4.1-mc26.1-26.3.jar",
+                "packforge-forge-1.4.1-mc26.3.jar",
             ],
             artifact_names[-3:],
         )
@@ -360,10 +361,10 @@ class ReleasePreparationTests(unittest.TestCase):
         self.assertIn("build/release-preview/modrinth-release-manifest.json", preview)
         self.assertIn("build/release-preview/modrinth-release-plan.md", preview)
 
-    def test_current_registry_target_matrix_contract_has_seven_targets(self) -> None:
+    def test_current_registry_target_matrix_contract_has_eight_targets(self) -> None:
         registry = release.load_registry(SCRIPT.parents[1] / "gradle" / "minecraft-targets.json")
         target_rows = release.matrix(registry, "1.4", "targets")["include"]
-        self.assertEqual(7, len(target_rows))
+        self.assertEqual(8, len(target_rows))
         self.assertEqual(
             {target["key"] for target in registry["targets"]},
             {row["target"] for row in target_rows},
