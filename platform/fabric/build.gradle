@@ -62,6 +62,12 @@ dependencies {
 	}
 }
 tasks.named('jar', Jar) {
+	if (platformConfig.mappingMode == 'named') {
+		from(tasks.named('processClientResources')) {
+			include target.mixinConfigs.client
+			duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+		}
+	}
 	from(rootProject.file('LICENSE')) {
 		rename { 'LICENSE_packforge-fabric' }
 	}
