@@ -203,6 +203,14 @@
           "modMenuVersion": "22.0.0-rc.1",
           "modMenuEntrypoint": true
         },
+        "forge": {
+          "maxArtifactBytes": 825000,
+          "maturity": "stable",
+          "versionSuffix": "",
+          "version": "26.4-67.0.0",
+          "versionRange": "[67.0.0,68)",
+          "minecraftVersionRange": "[26.4]"
+        },
         "neoforge": {
           "maxArtifactBytes": 500000,
           "maturity": "stable",

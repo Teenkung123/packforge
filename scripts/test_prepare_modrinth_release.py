@@ -244,6 +244,7 @@ class ReleasePreparationTests(unittest.TestCase):
                 ("mc26_1_to_26_3", "neoforge"),
                 ("mc26_3", "forge"),
                 ("mc26_4", "fabric"),
+                ("mc26_4", "forge"),
                 ("mc26_4", "neoforge"),
             ],
             [(row["target"], row["loader"]) for row in rows],
@@ -297,8 +298,8 @@ class ReleasePreparationTests(unittest.TestCase):
         )
         self.assertEqual(
             [
-                "packforge-forge-1.4.1-mc26.3.jar",
                 "packforge-fabric-1.4.1-mc26.4.jar",
+                "packforge-forge-1.4.1-mc26.4.jar",
                 "packforge-neoforge-1.4.1-mc26.4.jar",
             ],
             artifact_names[-3:],
