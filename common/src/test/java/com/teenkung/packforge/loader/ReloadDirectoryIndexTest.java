@@ -334,7 +334,6 @@ class ReloadDirectoryIndexTest {
             true, true, indexEnabled, false, false, false, false, false, false, false,
             false, false, false, 64, false, false, false, false, false, false,
             false, false, 128, false, 128, false, 256, Set.of(), false, 2,
-            false, false, false, false, false, false, false, 1, 4, true,
-            false, false, false, false, 1, false, 128, OptimizationPlan.capture(PackForgeConfig.get()));
+            false, false, false, 1, false, 128, OptimizationPlan.capture(PackForgeConfig.get()));
     }
 }

@@ -35,7 +35,9 @@ public final class ResourcePackUnboundedBridge {
 	private ResourcePackUnboundedBridge() {}
 
 	public static boolean configuredOwner(Identifier atlasTexture) {
-		Access resolved = resolve();
+		if (com.teenkung.packforge.client.config.AtlasPagingAvailability.active()
+                && atlasTexture.equals(Identifier.withDefaultNamespace("textures/atlas/blocks.png"))) return true;
+        Access resolved = resolve();
 		if (resolved == null) {
 			return false;
 		}

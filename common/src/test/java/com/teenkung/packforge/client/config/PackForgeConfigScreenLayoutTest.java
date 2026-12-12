@@ -1,35 +1,24 @@
 package com.teenkung.packforge.client.config;
 
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class PackForgeConfigScreenLayoutTest {
 	@Test
-	void compactScreenReducesRowsBeforeTheFooter() {
-		int screenHeight = 240;
-		int pageSize = PackForgeConfigScreenLayout.pageSize(screenHeight);
-		int lastRowBottom = 58 + (pageSize - 1) * 28 + 20;
-		int navigationTop = screenHeight - 60;
-
-		assertEquals(4, pageSize);
-		assertTrue(lastRowBottom <= navigationTop);
+	void narrowListKeepsLabelsAndBothControlsInsideTheRow() {
+		int row = PackForgeConfigScreenLayout.rowWidth(320);
+		int control = PackForgeConfigScreenLayout.controlWidth(row, true);
+		int label = PackForgeConfigScreenLayout.labelWidth(row, control);
+		assertTrue(label >= 100);
+		assertTrue(label + 8 <= row - control - 64);
 	}
 
 	@Test
-	void tallScreenRetainsTheSevenRowPage() {
-		assertEquals(7, PackForgeConfigScreenLayout.pageSize(480));
-	}
-
-	@Test
-	void compactSaveErrorGetsItsOwnBand() {
-		int screenHeight = 240;
-		int pageSize = PackForgeConfigScreenLayout.pageSize(screenHeight, true);
-		int lastRowBottom = 58 + (pageSize - 1) * 28 + 20;
-		int errorTop = screenHeight - 84;
-
-		assertEquals(3, pageSize);
-		assertTrue(lastRowBottom < errorTop);
+	void wideListMatchesTheReferenceEditorWidths() {
+		int row = PackForgeConfigScreenLayout.rowWidth(1280);
+		assertEquals(760, row);
+		assertEquals(120, PackForgeConfigScreenLayout.controlWidth(row, false));
+		assertEquals(180, PackForgeConfigScreenLayout.controlWidth(row, true));
+		assertEquals(260, PackForgeConfigScreenLayout.labelWidth(row, 180));
 	}
 }

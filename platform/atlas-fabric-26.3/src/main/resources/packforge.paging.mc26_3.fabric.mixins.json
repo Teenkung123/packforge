@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.teenkung.packforge.paging.internal.mc26_3.fallbackmixin",
+  "plugin": "com.teenkung.packforge.paging.internal.mc26_3.fabric.FabricResourcePackUnboundedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SpriteContentsAccessor",
+    "SpriteContentsAnimationMetadataMixin",
+    "SpriteContentsAnimatedTextureAccessor",
+    "SpriteContentsFrameInfoAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

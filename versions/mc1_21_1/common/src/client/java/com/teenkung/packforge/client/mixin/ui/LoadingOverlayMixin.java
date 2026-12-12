@@ -1,5 +1,6 @@
 package com.teenkung.packforge.client.mixin.ui;
 
+import com.teenkung.packforge.client.ui.LegacyReloadBar;
 import com.teenkung.packforge.client.ui.ReloadSummaryToast;
 import com.teenkung.packforge.config.FeatureFlags;
 import com.teenkung.packforge.loader.ReloadStatus;
@@ -21,6 +22,15 @@ public abstract class LoadingOverlayMixin {
 	@Shadow @Final private Minecraft minecraft;
 	@Shadow @Final private ReloadInstance reload;
 	@Shadow private long fadeOutStart;
+
+	@Inject(method = "drawProgressBar", at = @At("HEAD"), cancellable = true)
+	private void packforge$drawOngoingBar(GuiGraphics graphics, int left, int top, int right, int bottom,
+			float opacity, CallbackInfo ci) {
+		if (FeatureFlags.loadingStatusOverlayEnabled() && !this.reload.isDone()) {
+			LegacyReloadBar.draw(graphics, left, top, right, bottom, opacity);
+			ci.cancel();
+		}
+	}
 
 	@Inject(method = "render", at = @At("TAIL"))
 	private void packforge$render(

@@ -1,5 +1,7 @@
 package com.teenkung.packforge.config;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.teenkung.packforge.platform.PackForgePlatform;
 import com.teenkung.packforge.platform.PackForgeServices;
 import org.junit.jupiter.api.Test;
@@ -24,12 +26,26 @@ class PackForgeConfigPreservationTest {
 		config.largeAtlasFixerEnabled = true;
 		config.atlasMipParallelEnabled = true;
 		Set<PackForgeCapability> available = EnumSet.allOf(PackForgeCapability.class);
-		assertFalse(PackForgeConfig.legacyCpuMipPreparation(config, available, "mc1_21_11"));
-		assertTrue(PackForgeConfig.legacyCpuMipPreparation(config, available, "mc26_1_to_26_2"));
+		assertFalse(PackForgeConfig.legacyCpuMipPreparation(config, new JsonObject(), available, "mc1_21_11"));
+		assertTrue(PackForgeConfig.legacyCpuMipPreparation(config, new JsonObject(), available, "mc26_1_to_26_2"));
 	}
 
 	@TempDir
 	Path temporaryDirectory;
+
+	@Test
+	void newConfigUsesCurrentSchemaWithoutRetiredSettings() throws Exception {
+		PackForgeServices.init(new TestPlatform(temporaryDirectory));
+		PackForgeConfig.load();
+		Path file = temporaryDirectory.resolve("packforge.json");
+		String contents = Files.readString(file);
+		JsonObject saved = JsonParser.parseString(contents).getAsJsonObject();
+		assertEquals(16, saved.get("configVersion").getAsInt());
+		assertTrue(saved.get("reloadOptimizerEnabled").getAsBoolean());
+		assertFalse(saved.keySet().stream().anyMatch(key -> key.startsWith("startup")));
+		PackForgeConfig.load();
+		assertEquals(contents, Files.readString(file));
+	}
 
 	@Test
 	void preservesStoredValuesForCapabilitiesThatMayBeUnavailable() throws Exception {
@@ -37,7 +53,7 @@ class PackForgeConfigPreservationTest {
 		Path configFile = temporaryDirectory.resolve("packforge.json");
 		Files.writeString(configFile, """
 			{
-			  "configVersion": 12,
+			  "configVersion": 15,
 			  "reloadOptimizerEnabled": false,
 			  "loaderIndexEnabled": false,
 			  "loaderZipPoolEnabled": true,
@@ -65,15 +81,15 @@ class PackForgeConfigPreservationTest {
 		assertFalse(loaded.fontPrepareProviderSelectionEnabled);
 		assertFalse(loaded.modelParseBatchingEnabled);
 		assertTrue(loaded.experimentalAtlasSplit);
-		assertTrue(loaded.startupOptimizerEnabled);
-		assertTrue(loaded.startupAsyncDataParsingEnabled);
 
 		String saved = Files.readString(configFile);
-		assertTrue(saved.contains("\"configVersion\": 15"));
+		assertTrue(saved.contains("\"configVersion\": 16"));
 		assertTrue(saved.contains("\"atlasCapEnabled\": false"));
 		assertTrue(saved.contains("\"atlasRetryEnabled\": true"));
 		assertTrue(saved.contains("\"experimentalAtlasSplit\": true"));
-		assertTrue(saved.contains("\"startupAsyncDataParsingEnabled\": true"));
+		assertFalse(saved.contains("\"startup"));
+		PackForgeConfig.load();
+		assertEquals(saved, Files.readString(configFile));
 	}
 
 	@Test
@@ -123,7 +139,7 @@ class PackForgeConfigPreservationTest {
 		PackForgeConfig.load();
 		assertTrue(PackForgeConfig.get().resourceReadReuseEnabled);
 		assertEquals(48, PackForgeConfig.get().optimizationMemoryMiB);
-		assertEquals(15, PackForgeConfig.get().configVersion);
+		assertEquals(16, PackForgeConfig.get().configVersion);
 		assertTrue(Files.readString(file).contains("\"futureSetting\""));
 		try (var files = Files.list(temporaryDirectory)) {
 			var backups = files.filter(path -> path.toString().endsWith(".bak") && !path.getFileName().toString().contains("existing")).toList();
@@ -231,9 +247,7 @@ class PackForgeConfigPreservationTest {
 						PackForgeConfig.load();
 						PackForgeConfig.Cfg cfg = PackForgeConfig.get();
 						boolean expected = PackForgeCapabilities.supports(PackForgeCapability.ATLAS_MIP_PARALLEL)
-							&& ((atlasMaster && mipAlias) || (startupMaster && startupAsync
-								&& PackForgeCapabilities.supports(PackForgeCapability.STARTUP_OPTIMIZER)
-								&& PackForgeCapabilities.supports(PackForgeCapability.STARTUP_ASYNC_FONT_ATLAS)));
+							&& PackForgeCapabilities.target().startsWith("mc26") && ((atlasMaster && mipAlias) || (startupMaster && startupAsync));
 						assertEquals(expected, cfg.cpuMipPreparationEnabled);
 						assertEquals(mipAlias, cfg.atlasMipParallelEnabled);
 						assertEquals(atlasMaster, cfg.largeAtlasFixerEnabled);
@@ -250,43 +264,15 @@ class PackForgeConfigPreservationTest {
 	}
 
 	@Test
-	void legacyMipMigrationRequiresEveryOriginalCapabilityAndMasterGate() {
-		for (int capabilityBits = 0; capabilityBits < 8; capabilityBits++) {
-			Set<PackForgeCapability> capabilities = EnumSet.noneOf(PackForgeCapability.class);
-			boolean mipSupported = (capabilityBits & 1) != 0;
-			boolean startupSupported = (capabilityBits & 2) != 0;
-			boolean fontAsyncSupported = (capabilityBits & 4) != 0;
-			if (mipSupported) capabilities.add(PackForgeCapability.ATLAS_MIP_PARALLEL);
-			if (startupSupported) capabilities.add(PackForgeCapability.STARTUP_OPTIMIZER);
-			if (fontAsyncSupported) capabilities.add(PackForgeCapability.STARTUP_ASYNC_FONT_ATLAS);
-			for (int settingBits = 0; settingBits < 16; settingBits++) {
-				PackForgeConfig.Cfg cfg = new PackForgeConfig.Cfg();
-				cfg.largeAtlasFixerEnabled = (settingBits & 1) != 0;
-				cfg.atlasMipParallelEnabled = (settingBits & 2) != 0;
-				cfg.startupOptimizerEnabled = (settingBits & 4) != 0;
-				cfg.startupAsyncFontAtlasEnabled = (settingBits & 8) != 0;
-				boolean atlasRequestActive = (settingBits & 3) == 3;
-				boolean startupRequestActive = (settingBits & 12) == 12;
-				assertEquals(mipSupported && (atlasRequestActive || (startupSupported && fontAsyncSupported && startupRequestActive)),
-					PackForgeConfig.legacyCpuMipPreparation(cfg, capabilities),
-					"capability mask " + capabilityBits + ", setting mask " + settingBits);
-			}
-		}
-	}
-
-	@Test
 	void unavailableLegacyMipRequestsDoNotBecomeIndependentRequestsWhenCopied() {
 		PackForgeConfig.Cfg legacy = new PackForgeConfig.Cfg();
 		legacy.atlasMipParallelEnabled = true;
-		legacy.startupOptimizerEnabled = true;
-		legacy.startupAsyncFontAtlasEnabled = true;
-		legacy.cpuMipPreparationEnabled = PackForgeConfig.legacyCpuMipPreparation(legacy,
-			Set.of(PackForgeCapability.RESOURCE_PACK_INDEX));
+		legacy.cpuMipPreparationEnabled = PackForgeConfig.legacyCpuMipPreparation(legacy, new JsonObject(),
+			Set.of(PackForgeCapability.RESOURCE_PACK_INDEX), "mc26");
 		PackForgeConfig.Cfg copied = PackForgeConfig.copyOf(legacy);
 		assertFalse(copied.cpuMipPreparationEnabled);
 		assertTrue(copied.atlasMipParallelEnabled);
-		assertTrue(copied.startupAsyncFontAtlasEnabled);
-		assertTrue(PackForgeConfig.legacyCpuMipPreparation(copied, EnumSet.allOf(PackForgeCapability.class)));
+		assertTrue(PackForgeConfig.legacyCpuMipPreparation(copied, new JsonObject(), EnumSet.allOf(PackForgeCapability.class), "mc26"));
 	}
 
 	@Test
@@ -312,7 +298,7 @@ class PackForgeConfigPreservationTest {
 
 		PackForgeConfig.load();
 
-		assertEquals(15, PackForgeConfig.get().configVersion);
+		assertEquals(16, PackForgeConfig.get().configVersion);
 		assertTrue(PackForgeConfig.get().atlasCapEnabled);
 		assertEquals(512, PackForgeConfig.get().atlasCapPx);
 		try (var paths = Files.list(explicitDirectory)) {
@@ -327,7 +313,7 @@ class PackForgeConfigPreservationTest {
 
 		PackForgeConfig.load();
 
-		assertEquals(15, PackForgeConfig.get().configVersion);
+		assertEquals(16, PackForgeConfig.get().configVersion);
 		assertFalse(PackForgeConfig.get().atlasCapEnabled);
 	}
 
@@ -339,8 +325,6 @@ class PackForgeConfigPreservationTest {
 		assertTrue(cfg.cpuMipPreparationEnabled);
 		assertFalse(cfg.atlasMipParallelEnabled);
 		assertFalse(cfg.shaderApplyStallDiagnosticsEnabled);
-		assertFalse(cfg.startupTimingsEnabled);
-		assertFalse(cfg.startupExecutorTuningEnabled);
 		assertFalse(cfg.fontBitmapProviderCacheEnabled);
 		assertFalse(cfg.atlasCapEnabled);
 		assertFalse(cfg.loaderZipPoolEnabled);

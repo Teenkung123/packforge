@@ -6,7 +6,7 @@ on:
       release_version:
         description: Base PackForge version from gradle.properties
         required: true
-        default: "1.4.2"
+        default: "1.4.3"
       changelog:
         description: Release notes shown on each selected platform
         required: true

@@ -1,0 +1,19 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.teenkung.packforge.paging.internal.mc26_3.compat.sodium.mixin",
+  "plugin": "com.teenkung.packforge.paging.internal.mc26_3.fabric.FabricResourcePackUnboundedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SodiumChunkBuildBuffersMixin",
+    "SodiumBlockRendererMixin",
+    "SodiumChunkBuilderMeshingTaskMixin",
+    "SodiumChunkBuildOutputMixin",
+    "SodiumFluidRendererMixin",
+    "SodiumRenderRegionManagerMixin",
+    "SodiumRenderRegionMixin",
+    "SodiumDefaultChunkRendererMixin",
+    "SodiumWorldRendererMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

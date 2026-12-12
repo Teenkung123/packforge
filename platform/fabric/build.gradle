@@ -62,10 +62,25 @@ dependencies {
 	}
 }
 tasks.named('jar', Jar) {
+	if (platformConfig.mappingMode == 'named') {
+		from(tasks.named('processClientResources')) {
+			include target.mixinConfigs.client
+			duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+		}
+	}
 	from(rootProject.file('LICENSE')) {
 		rename { 'LICENSE_packforge-fabric' }
 	}
 }
+if (target.key in ['mc26_1_to_26_3', 'mc26_4']) {
+    def version = target.key == 'mc26_4' ? '26.4' : '26.3'
+    def pagingJar = rootProject.file("platform/atlas-fabric-${version}/build/libs/packforge-atlas-fabric-${version}.jar")
+    tasks.named('jar', Jar) {
+        dependsOn gradle.includedBuild("packforge-atlas-fabric-${version.replace('.', '-')}").task(':jar')
+        from({ zipTree(pagingJar) }) { exclude 'META-INF/MANIFEST.MF' }
+    }
+}
+
 def releaseJar = tasks.named(platformConfig.mappingMode == 'named' ? 'remapJar' : 'jar')
 releaseJar.configure {
 	archiveFileName = packforgeArtifactName

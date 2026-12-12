@@ -23,7 +23,6 @@ class MixinCompatibilityTest {
 		MAIN + "loader.ZipIoSupplierReadReuseMixin",
 		MAIN + "loader.SharedZipFileAccessAccessor",
 		MAIN + "loader.SharedZipFileAccessMixin",
-		MAIN + "startup.UtilExecutorMixin",
 		CLIENT + "atlas.SpriteLoaderMixin",
 		CLIENT + "atlas.SpriteResourceLoaderMixin",
 		CLIENT + "atlas.SpriteContentsMixin",

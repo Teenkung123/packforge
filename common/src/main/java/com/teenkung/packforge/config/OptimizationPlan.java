@@ -71,7 +71,7 @@ public final class OptimizationPlan {
 			} else if (shaderGuard(config, capability, compatibility)) {
 				owner = Owner.MINECRAFT;
 				reason = "Atlas retry disabled by the saved Iris/Oculus compatibility guard";
-			} else if (!configured(config, capability, capabilities)) {
+			} else if (!configured(config, capability)) {
 				owner = Owner.MINECRAFT;
 				reason = requested ? "Disabled by its parent setting" : "Disabled in configuration";
 			} else {
@@ -98,7 +98,7 @@ public final class OptimizationPlan {
 			&& !shaderGuard(config, capability, compatibility)
 			&& !withdrawn(capability, PackForgeCapabilities.target())
 			&& PackForgeCapabilities.supports(capability)
-			&& configured(config, capability, PackForgeCapabilities.available());
+			&& configured(config, capability);
 	}
 
 	private static boolean shaderGuard(PackForgeConfig.Cfg config, PackForgeCapability capability,
@@ -115,44 +115,31 @@ public final class OptimizationPlan {
 
 	private static Owner externalOwner(PackForgeCapability capability, OptimizationCompatibility.State compatibility) {
 		if (compatibility.rrlsPresent() && (capability == PackForgeCapability.LOADING_STATUS_OVERLAY
-				|| capability == PackForgeCapability.LOADING_FADE_CONTROL
-				|| capability == PackForgeCapability.STARTUP_STATUS_OVERLAY)) return Owner.RRLS;
+				|| capability == PackForgeCapability.LOADING_FADE_CONTROL)) return Owner.RRLS;
 		if (compatibility.quickPackPresent()) {
 			switch (capability) {
 				case FONT_PROVIDER_PRESELECTION, FONT_BITMAP_CACHE, FONT_RELOAD_DIAGNOSTICS,
 					ATLAS_MIP_PARALLEL, ATLAS_DECODE_BATCHING, ATLAS_PHASE_TIMINGS, ATLAS_RETRY,
 					RESOURCE_PACK_INDEX, ZIP_READ_POOL, RESOURCE_READ_REUSE,
 					MODEL_PARSE_BATCHING, MODEL_ADAPTIVE_BATCHING, MODEL_DUPLICATE_CACHE, MODEL_PARSE_TIMINGS,
-					STARTUP_EXECUTOR_TUNING, STARTUP_ASYNC_DATA, STARTUP_ASYNC_FONT_ATLAS,
-					LOADING_STATUS_OVERLAY, LOADING_FADE_CONTROL, STARTUP_STATUS_OVERLAY -> { return Owner.QUICK_PACK; }
+					LOADING_STATUS_OVERLAY, LOADING_FADE_CONTROL -> { return Owner.QUICK_PACK; }
 				default -> { }
 			}
 		}
 		if (compatibility.preservePlatformModelLoading()) {
 			switch (capability) {
-				case MODEL_PARSE_BATCHING, MODEL_ADAPTIVE_BATCHING, MODEL_DUPLICATE_CACHE, STARTUP_ASYNC_DATA -> { return Owner.PLATFORM; }
+				case MODEL_PARSE_BATCHING, MODEL_ADAPTIVE_BATCHING, MODEL_DUPLICATE_CACHE -> { return Owner.PLATFORM; }
 				default -> { }
 			}
 		}
 		return Owner.PACKFORGE;
 	}
 
-	private static boolean configured(PackForgeConfig.Cfg config, PackForgeCapability capability,
-			Set<PackForgeCapability> capabilities) {
-		boolean startup = config.startupOptimizerEnabled && capabilities.contains(PackForgeCapability.STARTUP_OPTIMIZER);
-		boolean fontShortcut = startup && config.startupAsyncFontAtlasEnabled
-			&& capabilities.contains(PackForgeCapability.STARTUP_ASYNC_FONT_ATLAS);
-		boolean modelShortcut = startup && config.startupAsyncDataParsingEnabled
-			&& capabilities.contains(PackForgeCapability.STARTUP_ASYNC_DATA);
+	private static boolean configured(PackForgeConfig.Cfg config, PackForgeCapability capability) {
 		return switch (capability) {
 			case LOADER_TIMINGS -> config.loaderTimingsEnabled;
-			case STARTUP_OPTIMIZER -> startup;
-			case STARTUP_TIMINGS, STARTUP_STATUS_OVERLAY, STARTUP_EXECUTOR_TUNING,
-				STARTUP_ASYNC_DATA, STARTUP_ASYNC_CLASS_SCAN, STARTUP_ASYNC_FONT_ATLAS -> startup && requested(config, capability);
+			case ATLAS_MIP_PARALLEL -> config.cpuMipPreparationEnabled;
 			case MODEL_UV_TRANSPARENCY_CLAMP, ATLAS_RETRY -> config.largeAtlasFixerEnabled && requested(config, capability);
-			case ATLAS_MIP_PARALLEL -> config.cpuMipPreparationEnabled || fontShortcut;
-			case FONT_PROVIDER_PRESELECTION, ATLAS_DECODE_BATCHING -> (config.reloadOptimizerEnabled && requested(config, capability)) || fontShortcut;
-			case MODEL_PARSE_BATCHING, MODEL_ADAPTIVE_BATCHING, MODEL_DUPLICATE_CACHE -> (config.reloadOptimizerEnabled && requested(config, capability)) || modelShortcut;
 			default -> config.reloadOptimizerEnabled && requested(config, capability);
 		};
 	}
@@ -182,13 +169,6 @@ public final class OptimizationPlan {
 			case MODEL_DUPLICATE_CACHE -> config.modelDuplicateParseCacheEnabled;
 			case ATLAS_CAP -> config.atlasCapEnabled;
 			case ATLAS_RETRY -> config.atlasRetryEnabled;
-			case STARTUP_OPTIMIZER -> config.startupOptimizerEnabled;
-			case STARTUP_TIMINGS -> config.startupTimingsEnabled;
-			case STARTUP_STATUS_OVERLAY -> config.startupStatusOverlayEnabled;
-			case STARTUP_EXECUTOR_TUNING -> config.startupExecutorTuningEnabled;
-			case STARTUP_ASYNC_DATA -> config.startupAsyncDataParsingEnabled;
-			case STARTUP_ASYNC_CLASS_SCAN -> config.startupAsyncClassScanEnabled;
-			case STARTUP_ASYNC_FONT_ATLAS -> config.startupAsyncFontAtlasEnabled;
 		};
 	}
 }

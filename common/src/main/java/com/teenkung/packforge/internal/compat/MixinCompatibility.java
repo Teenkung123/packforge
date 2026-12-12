@@ -27,8 +27,7 @@ public final class MixinCompatibility {
 		return !mixinClassName.startsWith(MAIN + "loader.")
 			&& !mixinClassName.startsWith(CLIENT + "font.")
 			&& !mixinClassName.startsWith(CLIENT + "atlas.")
-			&& !mixinClassName.equals(CLIENT + "model.ModelManagerMixin")
-			&& !mixinClassName.equals(MAIN + "startup.UtilExecutorMixin");
+			&& !mixinClassName.equals(CLIENT + "model.ModelManagerMixin");
 	}
 
 	private MixinCompatibility() {}

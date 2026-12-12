@@ -416,6 +416,12 @@ class ArtifactVerifierTest {
             write(jar, fixture(registry, target, platform));
             verifyArtifact(registry, target, platform, jar);
         }
+        JsonObject beforeJava25 = registry();
+        JsonObject modern = target(beforeJava25, MODERN_TARGET).getAsJsonObject("platforms").getAsJsonObject("fabric");
+        modern.addProperty("loaderVersion", "0.18.5");
+        modern.addProperty("loaderDependency", ">=0.18.5");
+        assertThrows(IllegalStateException.class, () -> validateRegistry(beforeJava25));
+
         JsonObject oldFabric = registry();
         JsonObject fabric = target(oldFabric, "mc1_20_1").getAsJsonObject("platforms").getAsJsonObject("fabric");
         fabric.addProperty("loaderVersion", "0.19.1");

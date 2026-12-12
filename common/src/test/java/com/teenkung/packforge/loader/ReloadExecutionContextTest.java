@@ -249,8 +249,7 @@ class ReloadExecutionContextTest {
 			true, true, true, false, true, listenerTimings, true, true, false, summary,
 			true, true, true, 64, false, false, false, false, true, false,
 			false, false, 128, false, 128, true, 256, exclusions, false, 2,
-			false, false, false, false, true, true, true, workers, 4, true,
-			false, false, false, false, ReloadFeatureSnapshot.boundedWorkerBudget(workers, 1), readReuse, 128, OptimizationPlan.capture(PackForgeConfig.get())
+			false, false, false, ReloadFeatureSnapshot.boundedWorkerBudget(workers, 1), readReuse, 128, OptimizationPlan.capture(PackForgeConfig.get())
 		);
 	}
 }

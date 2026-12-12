@@ -25,8 +25,7 @@ import java.util.function.ToIntFunction;
 public final class PackForgeConfigScreenModel {
 	public enum Category {
 		RELOAD("reload"),
-		ATLAS("atlas"),
-		STARTUP("startup");
+		ATLAS("atlas");
 
 		private final String id;
 
@@ -234,6 +233,7 @@ public final class PackForgeConfigScreenModel {
 		boolean mc26Preparation = target.equals("mc26") || target.startsWith("mc26_");
 		return OPTIONS.stream()
 			.filter(option -> option.supported(capabilities))
+			.filter(option -> !option.id().equals("experimental_block_atlas_paging") || AtlasPagingAvailability.available())
 			// These batch sizes have no effect on the mc26 preparation adapters.
 			.filter(option -> !mc26Preparation || switch (option.id()) {
 				case "atlas_mip_batch_size", "atlas_decode_batch_size", "model_parse_batch_size" -> false;
@@ -285,9 +285,7 @@ public final class PackForgeConfigScreenModel {
 				case "reload_optimizer", "loader_index", "font_provider_selection", "cpu_mip_preparation" -> true;
 				case "loader_zip_pool", "resource_read_reuse", "font_bitmap_cache", "atlas_decode_batching",
 					"model_adaptive_batching", "model_duplicate_cache", "loader_timings", "reload_listener_timings",
-					"shader_stall_diagnostics", "font_reload_diagnostics", "atlas_phase_timings", "model_parse_timings",
-					"startup_timings", "startup_executor_tuning", "startup_async_data", "startup_async_class_scan",
-					"startup_async_font_atlas" -> false;
+					"shader_stall_diagnostics", "font_reload_diagnostics", "atlas_phase_timings", "model_parse_timings" -> false;
 				default -> null;
 			};
 			if (recommended != null && option.get(source) != recommended) {
@@ -310,7 +308,7 @@ public final class PackForgeConfigScreenModel {
 		if (!(option instanceof BooleanOption)) return false;
 		return switch (option.id()) {
 			// These borrow another feature's capability solely for availability.
-			case "reload_optimizer", "large_atlas_fixer", "atlas_retry_disable_with_iris", "startup_skip_smooth_boot" -> false;
+			case "experimental_block_atlas_paging", "reload_optimizer", "large_atlas_fixer", "atlas_retry_disable_with_iris" -> false;
 			default -> true;
 		};
 	}
@@ -367,6 +365,8 @@ public final class PackForgeConfigScreenModel {
 
 		options.add(bool("large_atlas_fixer", Category.ATLAS, "general", PackForgeCapability.ATLAS_CAP, ApplyScope.RESOURCE_RELOAD,
 			cfg -> cfg.largeAtlasFixerEnabled, (cfg, value) -> cfg.largeAtlasFixerEnabled = value));
+		options.add(bool("experimental_block_atlas_paging", Category.ATLAS, "general", PackForgeCapability.ATLAS_RETRY, ApplyScope.GAME_RESTART,
+			cfg -> cfg.experimentalBlockAtlasPaging, (cfg, value) -> cfg.experimentalBlockAtlasPaging = value));
 		options.add(bool("model_uv_clamp", Category.ATLAS, "compatibility", PackForgeCapability.MODEL_UV_TRANSPARENCY_CLAMP, ApplyScope.RESOURCE_RELOAD,
 			cfg -> cfg.modelUvTransparencyClampEnabled, (cfg, value) -> cfg.modelUvTransparencyClampEnabled = value));
 		options.add(bool("atlas_cap", Category.ATLAS, "atlas_cap", PackForgeCapability.ATLAS_CAP, ApplyScope.RESOURCE_RELOAD,
@@ -386,26 +386,6 @@ public final class PackForgeConfigScreenModel {
 		options.add(integer("atlas_mip_batch_size", Category.ATLAS, "atlas_mipmaps", PackForgeCapability.ATLAS_MIP_PARALLEL, ApplyScope.RESOURCE_RELOAD,
 			16, 4096, cfg -> cfg.atlasMipBatchSize, (cfg, value) -> cfg.atlasMipBatchSize = value));
 
-		options.add(bool("startup_optimizer", Category.STARTUP, "general", PackForgeCapability.STARTUP_OPTIMIZER, ApplyScope.GAME_RESTART,
-			cfg -> cfg.startupOptimizerEnabled, (cfg, value) -> cfg.startupOptimizerEnabled = value));
-		options.add(bool("startup_timings", Category.STARTUP, "general", PackForgeCapability.STARTUP_TIMINGS, ApplyScope.GAME_RESTART,
-			cfg -> cfg.startupTimingsEnabled, (cfg, value) -> cfg.startupTimingsEnabled = value));
-		options.add(bool("startup_status_overlay", Category.STARTUP, "general", PackForgeCapability.STARTUP_STATUS_OVERLAY, ApplyScope.GAME_RESTART,
-			cfg -> cfg.startupStatusOverlayEnabled, (cfg, value) -> cfg.startupStatusOverlayEnabled = value));
-		options.add(bool("startup_executor_tuning", Category.STARTUP, "executors", PackForgeCapability.STARTUP_EXECUTOR_TUNING, ApplyScope.GAME_RESTART,
-			cfg -> cfg.startupExecutorTuningEnabled, (cfg, value) -> cfg.startupExecutorTuningEnabled = value));
-		options.add(integer("startup_worker_threads", Category.STARTUP, "executors", PackForgeCapability.STARTUP_EXECUTOR_TUNING, ApplyScope.GAME_RESTART,
-			0, Runtime.getRuntime().availableProcessors(), cfg -> cfg.startupWorkerThreads, (cfg, value) -> cfg.startupWorkerThreads = value));
-		options.add(integer("startup_thread_priority", Category.STARTUP, "executors", PackForgeCapability.STARTUP_EXECUTOR_TUNING, ApplyScope.GAME_RESTART,
-			Thread.MIN_PRIORITY, Thread.MAX_PRIORITY, cfg -> cfg.startupThreadPriority, (cfg, value) -> cfg.startupThreadPriority = value));
-		options.add(bool("startup_skip_smooth_boot", Category.STARTUP, "compatibility", PackForgeCapability.STARTUP_EXECUTOR_TUNING, ApplyScope.GAME_RESTART,
-			cfg -> cfg.startupSkipWithSmoothBoot, (cfg, value) -> cfg.startupSkipWithSmoothBoot = value));
-		options.add(bool("startup_async_data", Category.STARTUP, "future_async", PackForgeCapability.STARTUP_ASYNC_DATA, ApplyScope.GAME_RESTART,
-			cfg -> cfg.startupAsyncDataParsingEnabled, (cfg, value) -> cfg.startupAsyncDataParsingEnabled = value));
-		options.add(bool("startup_async_class_scan", Category.STARTUP, "future_async", PackForgeCapability.STARTUP_ASYNC_CLASS_SCAN, ApplyScope.GAME_RESTART,
-			cfg -> cfg.startupAsyncClassScanEnabled, (cfg, value) -> cfg.startupAsyncClassScanEnabled = value));
-		options.add(bool("startup_async_font_atlas", Category.STARTUP, "future_async", PackForgeCapability.STARTUP_ASYNC_FONT_ATLAS, ApplyScope.GAME_RESTART,
-			cfg -> cfg.startupAsyncFontAtlasEnabled, (cfg, value) -> cfg.startupAsyncFontAtlasEnabled = value));
 
 		return Collections.unmodifiableList(options);
 	}

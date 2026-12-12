@@ -120,7 +120,9 @@ public final class ArtifactVerifier {
                 }
                 if (platform.equals("fabric")) {
                     require(string(loader, "loaderDependency").equals(">=" + string(loader, "loaderVersion")), "Fabric minimum differs from compile version");
-                    require(compareVersions(string(loader, "loaderVersion"), "0.19.2") >= 0, "Fabric Loader below MixinExtras minimum");
+                    // Loader 0.18.6 raises Knot's Mixin ceiling to Java 25 and supplies MixinExtras 0.5.3.
+                    String minimum = Set.of("mc26_1_to_26_3", "mc26_4").contains(key) ? "0.18.6" : "0.19.2";
+                    require(compareVersions(string(loader, "loaderVersion"), minimum) >= 0, "Fabric Loader below verified minimum");
                     require(!string(loader, "fabricApiVersion").isBlank() && loader.has("modMenuEntrypoint"),
                             "Missing Fabric development integration metadata");
                     if (loader.get("modMenuEntrypoint").getAsBoolean()) {

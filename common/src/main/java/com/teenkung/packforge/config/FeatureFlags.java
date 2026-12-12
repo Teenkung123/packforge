@@ -22,13 +22,6 @@ import static com.teenkung.packforge.config.PackForgeCapability.RELOAD_SUMMARY_T
 import static com.teenkung.packforge.config.PackForgeCapability.RESOURCE_PACK_INDEX;
 import static com.teenkung.packforge.config.PackForgeCapability.RESOURCE_READ_REUSE;
 import static com.teenkung.packforge.config.PackForgeCapability.SHADER_STALL_DIAGNOSTICS;
-import static com.teenkung.packforge.config.PackForgeCapability.STARTUP_ASYNC_CLASS_SCAN;
-import static com.teenkung.packforge.config.PackForgeCapability.STARTUP_ASYNC_DATA;
-import static com.teenkung.packforge.config.PackForgeCapability.STARTUP_ASYNC_FONT_ATLAS;
-import static com.teenkung.packforge.config.PackForgeCapability.STARTUP_EXECUTOR_TUNING;
-import static com.teenkung.packforge.config.PackForgeCapability.STARTUP_OPTIMIZER;
-import static com.teenkung.packforge.config.PackForgeCapability.STARTUP_STATUS_OVERLAY;
-import static com.teenkung.packforge.config.PackForgeCapability.STARTUP_TIMINGS;
 import static com.teenkung.packforge.config.PackForgeCapability.ZIP_READ_POOL;
 
 import java.util.List;
@@ -78,16 +71,6 @@ public final class FeatureFlags {
 	public static boolean atlasSplitFallbackToDownscale() { return false; }
 	public static boolean atlasSplitDiagnostics() { return false; }
 
-	public static boolean startupOptimizerEnabled() { return OptimizationPlan.enabledNow(STARTUP_OPTIMIZER); }
-	public static boolean startupTimingsEnabled() { return OptimizationPlan.enabledNow(STARTUP_TIMINGS); }
-	public static boolean startupStatusOverlayEnabled() { return OptimizationPlan.enabledNow(STARTUP_STATUS_OVERLAY); }
-	public static boolean startupExecutorTuningEnabled() { return OptimizationPlan.enabledNow(STARTUP_EXECUTOR_TUNING); }
-	public static int startupWorkerThreads() { return PackForgeConfig.get().startupWorkerThreads; }
-	public static int startupThreadPriority() { return PackForgeConfig.get().startupThreadPriority; }
-	public static boolean startupSkipWithSmoothBoot() { return PackForgeConfig.get().startupSkipWithSmoothBoot; }
-	public static boolean startupAsyncDataParsingEnabled() { return OptimizationPlan.enabledNow(STARTUP_ASYNC_DATA); }
-	public static boolean startupAsyncClassScanEnabled() { return OptimizationPlan.enabledNow(STARTUP_ASYNC_CLASS_SCAN); }
-	public static boolean startupAsyncFontAtlasEnabled() { return OptimizationPlan.enabledNow(STARTUP_ASYNC_FONT_ATLAS); }
 
 
 	private FeatureFlags() {}

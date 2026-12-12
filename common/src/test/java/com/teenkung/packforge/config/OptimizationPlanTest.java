@@ -53,28 +53,22 @@ class OptimizationPlanTest {
 	}
 
 	@Test
-	void quickPackOwnsAllOverlappingPathsIncludingStartupShortcuts() {
+	void quickPackOwnsAllOverlappingPaths() {
 		PackForgeConfig.Cfg config = new PackForgeConfig.Cfg();
 		config.fontBitmapProviderCacheEnabled = true;
 		config.loaderZipPoolEnabled = true;
 		config.resourceReadReuseEnabled = true;
 		config.cpuMipPreparationEnabled = true;
-		config.startupOptimizerEnabled = true;
-		config.startupExecutorTuningEnabled = true;
-		config.startupAsyncDataParsingEnabled = true;
-		config.startupAsyncFontAtlasEnabled = true;
 		OptimizationPlan plan = OptimizationPlan.create(config, ALL, "mc26_1_to_26_2",
 			new OptimizationCompatibility.State(true, false, false));
 
 		for (PackForgeCapability stage : Set.of(FONT_PROVIDER_PRESELECTION, FONT_BITMAP_CACHE,
 			ATLAS_MIP_PARALLEL, ATLAS_DECODE_BATCHING, RESOURCE_PACK_INDEX, ZIP_READ_POOL,
 			RESOURCE_READ_REUSE, MODEL_PARSE_BATCHING, MODEL_ADAPTIVE_BATCHING, MODEL_DUPLICATE_CACHE,
-			STARTUP_EXECUTOR_TUNING, STARTUP_ASYNC_DATA, STARTUP_ASYNC_FONT_ATLAS,
 			LOADING_FADE_CONTROL, LOADING_STATUS_OVERLAY)) {
 			assertFalse(plan.enabled(stage), stage.name());
 			assertEquals(OptimizationPlan.Owner.QUICK_PACK, plan.decision(stage).owner(), stage.name());
 		}
-		assertTrue(config.startupAsyncFontAtlasEnabled);
 		assertTrue(config.resourceReadReuseEnabled);
 	}
 
@@ -137,16 +131,13 @@ class OptimizationPlanTest {
 	}
 
 	@Test
-	void disabledMastersAndUnsupportedCapabilitiesNeverActivateShortcuts() {
+	void disabledMastersAndUnsupportedCapabilitiesStayDisabled() {
 		PackForgeConfig.Cfg config = new PackForgeConfig.Cfg();
 		config.reloadOptimizerEnabled = false;
-		config.startupOptimizerEnabled = false;
-		config.startupAsyncFontAtlasEnabled = true;
 		config.cpuMipPreparationEnabled = false;
 		OptimizationPlan plan = OptimizationPlan.create(config, ALL, "mc26_1_to_26_2", STANDALONE);
 		assertFalse(plan.enabled(FONT_PROVIDER_PRESELECTION));
 		assertFalse(plan.enabled(ATLAS_MIP_PARALLEL));
-		config.startupOptimizerEnabled = true;
 		plan = OptimizationPlan.create(config, Set.of(FONT_PROVIDER_PRESELECTION), "mc26_1_to_26_2", STANDALONE);
 		assertFalse(plan.enabled(FONT_PROVIDER_PRESELECTION));
 	}

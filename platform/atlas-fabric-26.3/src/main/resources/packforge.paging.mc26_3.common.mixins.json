@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.teenkung.packforge.paging.internal.mc26_3.mixin",
+  "plugin": "com.teenkung.packforge.paging.internal.mc26_3.fabric.FabricResourcePackUnboundedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "vanilla.atlas.MinecraftReloadBudgetMixin",
+    "vanilla.atlas.AtlasManagerMixin",
+    "vanilla.atlas.AtlasManagerAtlasEntryMixin",
+    "vanilla.atlas.TextureAtlasMixin",
+    "common.render.SpriteIdMixin",
+    "common.render.SubmitNodeCollectionMixin",
+    "common.render.BlockFeatureRendererMixin",
+    "common.render.RenderTypeAccessor",
+    "common.render.RenderSetupAccessor",
+    "common.render.RenderSetupTextureBindingAccessor",
+    "common.render.FlameFeatureRendererMixin",
+    "common.render.BakedQuadMaterialInfoMixin",
+    "common.render.SingleQuadParticleMixin",
+    "common.render.SingleQuadParticleLayerMixin",
+    "common.render.FluidStateModelSetMixin",
+    "common.render.ModelManagerTerrainSemanticMixin",
+    "common.render.ResolvedModelsAccessor",
+    "common.render.TextureSlotsAccessor",
+    "common.render.SimpleModelWrapperMixin",
+    "common.render.CuboidItemModelWrapperMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

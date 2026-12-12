@@ -350,8 +350,7 @@ class SpriteMipPreparationTest {
     private static ReloadFeatureSnapshot snapshot() {
         return new ReloadFeatureSnapshot(false, false, false, false, false, false, false, false, false,
             false, false, false, false, 1, false, false, false, false, false, false, false, false, 1,
-            true, 1, false, 1, Set.of(), false, 1, false, false, false, false, false, false, false,
-            0, Thread.NORM_PRIORITY, false, false, false, false, false, 8, false, 128, OptimizationPlan.capture(PackForgeConfig.get()));
+            true, 1, false, 1, Set.of(), false, 1, false, false, false, 8, false, 128, OptimizationPlan.capture(PackForgeConfig.get()));
     }
 
     private static void await(CountDownLatch latch) {

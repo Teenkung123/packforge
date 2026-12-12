@@ -1,0 +1,5 @@
+{
+  "resourcepackunbounded.command.status": "ResourcePack Unbounded status",
+  "resourcepackunbounded.command.report": "Atlas report written",
+  "resourcepackunbounded.command.reload_config": "Configuration reloaded for the next resource reload"
+}

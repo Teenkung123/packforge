@@ -20,8 +20,20 @@ import java.util.Set;
 
 public final class PackForgeConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	// Version 15 changes only the missing atlas-cap default; explicit saved choices remain intact.
-	private static final int CURRENT_VERSION = 15;
+	// Version 16 retires the startup optimizer and its saved settings.
+	private static final int CURRENT_VERSION = 16;
+	private static final Set<String> RETIRED_KEYS = Set.of(
+		"startupOptimizerEnabled",
+		"startupTimingsEnabled",
+		"startupStatusOverlayEnabled",
+		"startupExecutorTuningEnabled",
+		"startupWorkerThreads",
+		"startupThreadPriority",
+		"startupSkipWithSmoothBoot",
+		"startupAsyncDataParsingEnabled",
+		"startupAsyncClassScanEnabled",
+		"startupAsyncFontAtlasEnabled"
+	);
 	private static volatile Cfg INSTANCE;
 
 	public static final class Cfg {
@@ -63,6 +75,7 @@ public final class PackForgeConfig {
 		public int atlasRetryMaxAttempts = 2;
 		public boolean forceDisablePartIIIWithIris = true;
 		public boolean experimentalAtlasSplit = false;
+		public boolean experimentalBlockAtlasPaging = false;
 		public List<String> atlasSplitTargets = new ArrayList<>(List.of("minecraft:items", "minecraft:particles"));
 		public int atlasSplitMaxTiers = 1;
 		public boolean atlasSplitFallbackToDownscale = true;
@@ -70,16 +83,6 @@ public final class PackForgeConfig {
 		public boolean atlasSplitDisableWithSodium = false;
 		public boolean atlasSplitModelCoherence = true;
 		public boolean atlasSplitDiagnostics = true;
-		public boolean startupOptimizerEnabled = false;
-		public boolean startupTimingsEnabled = false;
-		public boolean startupStatusOverlayEnabled = true;
-		public boolean startupExecutorTuningEnabled = false;
-		public int startupWorkerThreads = 0;
-		public int startupThreadPriority = 4;
-		public boolean startupSkipWithSmoothBoot = true;
-		public boolean startupAsyncDataParsingEnabled = false;
-		public boolean startupAsyncClassScanEnabled = false;
-		public boolean startupAsyncFontAtlasEnabled = false;
 	}
 
 	public record SaveResult(boolean successful, String errorMessage) {
@@ -191,6 +194,7 @@ public final class PackForgeConfig {
 		copy.atlasRetryMaxAttempts = source.atlasRetryMaxAttempts;
 		copy.forceDisablePartIIIWithIris = source.forceDisablePartIIIWithIris;
 		copy.experimentalAtlasSplit = source.experimentalAtlasSplit;
+		copy.experimentalBlockAtlasPaging = source.experimentalBlockAtlasPaging;
 		copy.atlasSplitTargets = new ArrayList<>(source.atlasSplitTargets == null ? List.of() : source.atlasSplitTargets);
 		copy.atlasSplitMaxTiers = source.atlasSplitMaxTiers;
 		copy.atlasSplitFallbackToDownscale = source.atlasSplitFallbackToDownscale;
@@ -198,16 +202,6 @@ public final class PackForgeConfig {
 		copy.atlasSplitDisableWithSodium = source.atlasSplitDisableWithSodium;
 		copy.atlasSplitModelCoherence = source.atlasSplitModelCoherence;
 		copy.atlasSplitDiagnostics = source.atlasSplitDiagnostics;
-		copy.startupOptimizerEnabled = source.startupOptimizerEnabled;
-		copy.startupTimingsEnabled = source.startupTimingsEnabled;
-		copy.startupStatusOverlayEnabled = source.startupStatusOverlayEnabled;
-		copy.startupExecutorTuningEnabled = source.startupExecutorTuningEnabled;
-		copy.startupWorkerThreads = source.startupWorkerThreads;
-		copy.startupThreadPriority = source.startupThreadPriority;
-		copy.startupSkipWithSmoothBoot = source.startupSkipWithSmoothBoot;
-		copy.startupAsyncDataParsingEnabled = source.startupAsyncDataParsingEnabled;
-		copy.startupAsyncClassScanEnabled = source.startupAsyncClassScanEnabled;
-		copy.startupAsyncFontAtlasEnabled = source.startupAsyncFontAtlasEnabled;
 		return copy;
 	}
 
@@ -233,6 +227,7 @@ public final class PackForgeConfig {
 					Files.write(backup, original);
 				}
 			}
+			output.keySet().removeAll(RETIRED_KEYS);
 			cfg.configVersion = CURRENT_VERSION;
 			JsonObject known = GSON.toJsonTree(cfg).getAsJsonObject();
 			for (String key : known.keySet()) {
@@ -297,11 +292,11 @@ public final class PackForgeConfig {
 
 	private static boolean applyMissingDefaults(Cfg cfg, JsonObject root) {
 		Cfg defaults = new Cfg();
-		boolean changed = false;
+		boolean changed = RETIRED_KEYS.stream().anyMatch(root::has);
 		if (!root.has("cpuMipPreparationEnabled")) {
 			// Preserve the old effective request, including its master switches. A
 			// saved true mip alias behind a disabled atlas fixer must remain off.
-			cfg.cpuMipPreparationEnabled = legacyCpuMipPreparation(cfg, PackForgeCapabilities.available(), PackForgeCapabilities.target());
+			cfg.cpuMipPreparationEnabled = legacyCpuMipPreparation(cfg, root, PackForgeCapabilities.available(), PackForgeCapabilities.target());
 			changed = true;
 		}
 
@@ -350,16 +345,6 @@ public final class PackForgeConfig {
 		if (!root.has("atlasSplitDisableWithSodium")) { cfg.atlasSplitDisableWithSodium = defaults.atlasSplitDisableWithSodium; changed = true; }
 		if (!root.has("atlasSplitModelCoherence")) { cfg.atlasSplitModelCoherence = defaults.atlasSplitModelCoherence; changed = true; }
 		if (!root.has("atlasSplitDiagnostics")) { cfg.atlasSplitDiagnostics = defaults.atlasSplitDiagnostics; changed = true; }
-		if (!root.has("startupOptimizerEnabled")) { cfg.startupOptimizerEnabled = defaults.startupOptimizerEnabled; changed = true; }
-		if (!root.has("startupTimingsEnabled")) { cfg.startupTimingsEnabled = defaults.startupTimingsEnabled; changed = true; }
-		if (!root.has("startupStatusOverlayEnabled")) { cfg.startupStatusOverlayEnabled = defaults.startupStatusOverlayEnabled; changed = true; }
-		if (!root.has("startupExecutorTuningEnabled")) { cfg.startupExecutorTuningEnabled = defaults.startupExecutorTuningEnabled; changed = true; }
-		if (!root.has("startupWorkerThreads")) { cfg.startupWorkerThreads = defaults.startupWorkerThreads; changed = true; }
-		if (!root.has("startupThreadPriority")) { cfg.startupThreadPriority = defaults.startupThreadPriority; changed = true; }
-		if (!root.has("startupSkipWithSmoothBoot")) { cfg.startupSkipWithSmoothBoot = defaults.startupSkipWithSmoothBoot; changed = true; }
-		if (!root.has("startupAsyncDataParsingEnabled")) { cfg.startupAsyncDataParsingEnabled = defaults.startupAsyncDataParsingEnabled; changed = true; }
-		if (!root.has("startupAsyncClassScanEnabled")) { cfg.startupAsyncClassScanEnabled = defaults.startupAsyncClassScanEnabled; changed = true; }
-		if (!root.has("startupAsyncFontAtlasEnabled")) { cfg.startupAsyncFontAtlasEnabled = defaults.startupAsyncFontAtlasEnabled; changed = true; }
 
 		cfg.atlasCapPx = clamp(cfg.atlasCapPx, 16, 8192);
 		cfg.atlasRetryMaxAttempts = clamp(cfg.atlasRetryMaxAttempts, 1, 10);
@@ -367,23 +352,20 @@ public final class PackForgeConfig {
 		cfg.atlasDecodeBatchSize = clamp(cfg.atlasDecodeBatchSize, 16, 4096);
 		cfg.modelParseBatchSize = clamp(cfg.modelParseBatchSize, 8, 1024);
 		cfg.atlasSplitMaxTiers = clamp(cfg.atlasSplitMaxTiers, 1, 4);
-		cfg.startupWorkerThreads = clamp(cfg.startupWorkerThreads, 0, Runtime.getRuntime().availableProcessors());
-		cfg.startupThreadPriority = clamp(cfg.startupThreadPriority, Thread.MIN_PRIORITY, Thread.MAX_PRIORITY);
 		return changed;
 	}
 
-	static boolean legacyCpuMipPreparation(Cfg cfg, Set<PackForgeCapability> capabilities, String target) {
-		// Only mc26 implemented this setting before the canonical CPU preparation key.
-		// Adding a backport must not activate an older target's previously inert alias.
-		return target.startsWith("mc26") && legacyCpuMipPreparation(cfg, capabilities);
+
+	static boolean legacyCpuMipPreparation(Cfg cfg, JsonObject root, Set<PackForgeCapability> capabilities, String target) {
+		// Before the independent CPU mip setting, either of two mc26 paths could activate it.
+		return target.startsWith("mc26") && capabilities.contains(PackForgeCapability.ATLAS_MIP_PARALLEL)
+			&& ((cfg.largeAtlasFixerEnabled && cfg.atlasMipParallelEnabled)
+				|| (isLegacyTrue(root, "startupOptimizerEnabled") && isLegacyTrue(root, "startupAsyncFontAtlasEnabled")));
 	}
 
-	static boolean legacyCpuMipPreparation(Cfg cfg, Set<PackForgeCapability> capabilities) {
-		return capabilities.contains(PackForgeCapability.ATLAS_MIP_PARALLEL)
-			&& ((cfg.largeAtlasFixerEnabled && cfg.atlasMipParallelEnabled)
-				|| (capabilities.contains(PackForgeCapability.STARTUP_OPTIMIZER)
-					&& capabilities.contains(PackForgeCapability.STARTUP_ASYNC_FONT_ATLAS)
-					&& cfg.startupOptimizerEnabled && cfg.startupAsyncFontAtlasEnabled));
+	private static boolean isLegacyTrue(JsonObject root, String key) {
+		return root.has(key) && root.get(key).isJsonPrimitive()
+			&& root.getAsJsonPrimitive(key).isBoolean() && root.get(key).getAsBoolean();
 	}
 
 	private static boolean sanitize(Cfg cfg) {
@@ -422,13 +404,9 @@ public final class PackForgeConfig {
 		changed |= oldMemory != cfg.optimizationMemoryMiB;
 		int oldTiers = cfg.atlasSplitMaxTiers;
 		cfg.atlasSplitMaxTiers = clamp(cfg.atlasSplitMaxTiers, 1, 4);
-		int oldThreads = cfg.startupWorkerThreads;
-		int oldPriority = cfg.startupThreadPriority;
 		int oldAtlasDecodeBatch = cfg.atlasDecodeBatchSize;
-		cfg.startupWorkerThreads = clamp(cfg.startupWorkerThreads, 0, Runtime.getRuntime().availableProcessors());
-		cfg.startupThreadPriority = clamp(cfg.startupThreadPriority, Thread.MIN_PRIORITY, Thread.MAX_PRIORITY);
 		cfg.atlasDecodeBatchSize = clamp(cfg.atlasDecodeBatchSize, 16, 4096);
-		return changed || oldTiers != cfg.atlasSplitMaxTiers || oldThreads != cfg.startupWorkerThreads || oldPriority != cfg.startupThreadPriority || oldAtlasDecodeBatch != cfg.atlasDecodeBatchSize;
+		return changed || oldTiers != cfg.atlasSplitMaxTiers || oldAtlasDecodeBatch != cfg.atlasDecodeBatchSize;
 	}
 
 	private static int clamp(int value, int min, int max) {

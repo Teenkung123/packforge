@@ -20,6 +20,9 @@ final class CapabilityContracts {
                     List.of(), List.of(), words("atlas.TextureUtilMixin"), List.of());
         }
         if (adapter.equals("mc26")) {
+            if (capability.equals("RELOAD_SUMMARY_TOAST")) {
+                return new Contract(List.of(), List.of(), List.of(), words("ui.LoadingOverlayMixin ui.ReloadSummaryToastMixin"), List.of());
+            }
             if (capability.equals("MODEL_PARSE_BATCHING")) {
                 return new Contract(classes("concurrent/ModelSchedulingPlan concurrent/CoalescingExecutor"),
                         List.of(), List.of(), words("model.ModelManagerMixin"), List.of());
@@ -52,12 +55,6 @@ final class CapabilityContracts {
         add(result, "ATLAS_CAP", "client/atlas/SpriteCap client/atlas/CappedSpriteResourceLoader", "", "", "atlas.SpriteLoaderMixin atlas.TextureAtlasMixin", "");
         add(result, "ATLAS_RETRY", "client/atlas/AtlasRetry", "", "", "atlas.SpriteLoaderMixin", "");
         add(result, "MODEL_UV_TRANSPARENCY_CLAMP", "client/atlas/SpriteCap", "", "", "model.FaceBakeryMixin", "");
-        add(result, "STARTUP_OPTIMIZER", "startup/StartupEarlyConfig", "", "startup.UtilExecutorMixin", "startup.MainStartupMixin startup.MinecraftStartupMixin", "");
-        add(result, "STARTUP_ASYNC_CLASS_SCAN", "startup/StartupAsyncFeatures", "", "", "startup.MainStartupMixin", "");
-        add(result, "STARTUP_ASYNC_DATA STARTUP_ASYNC_FONT_ATLAS", "startup/StartupAsyncFeatures", "", "", "startup.MinecraftStartupMixin", "");
-        add(result, "STARTUP_EXECUTOR_TUNING", "startup/StartupExecutorTuner", "", "startup.UtilExecutorMixin", "", "");
-        add(result, "STARTUP_STATUS_OVERLAY", "startup/StartupStatus", "", "", "startup.GuiStartupMixin", "");
-        add(result, "STARTUP_TIMINGS", "startup/StartupTimings", "", "", "startup.MainStartupMixin startup.MinecraftStartupMixin", "");
         return Map.copyOf(result);
     }
 

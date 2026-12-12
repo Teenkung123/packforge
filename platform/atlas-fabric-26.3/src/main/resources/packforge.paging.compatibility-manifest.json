@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "minecraftVersionLine": "26.x",
+  "targetMinecraftVersion": "26.3",
+  "platform": "fabric",
+  "platformRuntime": {
+    "fabricloader": ["0.19.3"],
+    "fabric-api": ["0.154.2+26.3"]
+  },
+  "terrainBackends": [
+    {
+      "id": "vanilla_26_3",
+      "requiredMods": {},
+      "validationRequirement": "required_before_release"
+    },
+    {
+      "id": "sodium_0_9_1",
+      "requiredMods": {
+        "sodium": ["*"]
+      },
+      "validationRequirement": "required_before_release"
+    },
+    {
+      "id": "iris_sodium_1_11_2",
+      "requiredMods": {
+        "sodium": ["*"],
+        "iris": ["*"]
+      },
+      "validationRequirement": "required_before_release"
+    }
+  ],
+  "noDirectAdapterSmokeTargets": {
+    "lithium": ["0.24.6+mc26.3", "0.24.6", "mc26.3-0.24.6-fabric"]
+  }
+}

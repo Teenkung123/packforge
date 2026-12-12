@@ -10,8 +10,7 @@
 		"loader.SharedZipFileAccessAccessor",
 		"loader.SharedZipFileAccessMixin",
 		"observe.ReloadableResourceManagerMixin",
-		"observe.SimpleReloadInstanceMixin",
-		"startup.UtilExecutorMixin"
+		"observe.SimpleReloadInstanceMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -69,7 +69,8 @@ The feature can be configured through `config/packforge.json` or PackForge's in-
 
 | Minecraft | Java | Fabric | Forge | NeoForge | Feature level |
 |---|---:|---|---|---|---|
-| 26.1-26.3 | 25 | Yes | 26.1-26.2 only | Yes | Stable, full feature set |
+| 26.4 | 25 | Yes | Yes | Yes | Stable, full feature set |
+| 26.1-26.3 | 25 | Yes | Yes | Yes | Stable, full feature set |
 | 1.21.1 | 21 | Yes | Yes | Yes | Beta, full Reload feature tab |
 | 1.21.4 | 21 | Yes | Yes | Yes | Beta, full Reload feature tab |
 | 1.21.8 | 21 | Yes | Yes | Yes | Beta, full Reload feature tab |
@@ -84,7 +85,8 @@ PackForge requires the minimum loader versions shown below. Fabric and NeoForge 
 
 | Minecraft | Fabric Loader | Forge | NeoForge |
 |---|---:|---:|---:|
-| 26.1-26.3 | 0.19.5 | 62.0.0 for 26.1-26.2 | 26.1.0.1-beta |
+| 26.4 | 0.18.6 | 67.0.0 | 26.4.0.4-beta |
+| 26.1-26.3 | 0.18.6 | 62.0.0 for 26.1-26.2, 66.1.11 for 26.3 | 26.1.0.1-beta |
 | 1.21.1 | 0.19.2 | 52.0.0 | 21.1.250 |
 | 1.21.4 | 0.19.2 | 54.0.0 | 21.4.157 |
 | 1.21.8 | 0.19.2 | 58.0.0 | 21.8.54 |
@@ -100,7 +102,7 @@ PackForge is client-side only and does not need to be installed on the server.
 3. Place the PackForge JAR in the instance's `mods` folder.
 4. Launch Minecraft once to generate the configuration file.
 
-PackForge's Fabric build uses Fabric Loader directly and does not require Fabric API. Mod Menu is an optional configuration-screen integration. MixinExtras is supplied by the required Fabric/NeoForge loader or embedded in the Forge JAR.
+On Fabric, base PackForge needs no separate Fabric API or Sodium installation. On Minecraft 26.x, Loader 0.18.6 supplies MixinExtras 0.5.3 and supports the Java 25 Mixin level. When no resource loader mounts the mod assets, the settings button reads PF and PackForge supplies its English labels. Resource-pack translations take priority. Mod Menu is an optional configuration-screen integration. MixinExtras is supplied by the required Fabric/NeoForge loader or embedded in the Forge JAR.
 
 ## Configuration
 
@@ -110,7 +112,7 @@ The configuration file is located at:
 config/packforge.json
 ```
 
-Most players can use the defaults. Individual optimizations and diagnostic features can be enabled or disabled separately. Resource packs can be reloaded with `F3 + T` after changing reload-related settings, although restarting Minecraft is recommended after changing major startup options.
+Most players can use the defaults. Individual optimizations and diagnostic features can be enabled or disabled separately. Resource packs can be reloaded with `F3 + T` after changing reload-related settings.
 
 Every supported PackForge build exposes its configuration screen through the white cog button beside the bottom resource-pack screen actions. The button finds a free slot instead of assuming a fixed position, so it can coexist with configuration buttons added by mods such as Entity Texture Features. Fabric users can also open the same screen through Mod Menu when it is installed; Forge and NeoForge expose it through their normal mod-list configuration entry.
 
@@ -142,9 +144,9 @@ Notable options include:
 - Loading status text and reload summary notifications
 - Loading-screen fade control
 - Atlas size limits and optional stitch retry recovery
-- Model, font, shader, and startup diagnostics on supported versions
+- Model, font, and shader diagnostics on supported versions
 
-The Large Atlas Fixer and Startup Optimizer tabs remain exclusive to current 26.x builds. Legacy atlas support records native source/decode/stitch/mipmap/upload work and batches native decode suppliers; it does not enable atlas caps, retry/recovery, UV clamping, parallel mipmap generation, or experimental splitting.
+The Large Atlas Fixer tab remains exclusive to current 26.x builds. Legacy atlas support records native source/decode/stitch/mipmap/upload work and batches native decode suppliers; it does not enable atlas caps, retry/recovery, UV clamping, parallel mipmap generation, or experimental splitting.
 
 ## Compatibility
 
@@ -195,9 +197,9 @@ Run these commands from the repository root:
 
 | Command | Result |
 |---|---|
-| `.\gradlew.bat build` | Build, test, and verify all 17 supported artifacts. |
+| `.\gradlew.bat build` | Build, test, and verify all 21 supported artifacts. |
 | `.\gradlew.bat buildAllSupported` | Same full build as `build`. |
-| `.\gradlew.bat :buildTarget -Ppackforge_target=mc26_1_to_26_3 --configure-on-demand` | Build, test, and verify the combined 26.1-26.3 Fabric and NeoForge target. |
+| `.\gradlew.bat :buildTarget -Ppackforge_target=mc26_4 --configure-on-demand` | Build, test, and verify all three Minecraft 26.4 JARs. |
 | `.\gradlew.bat :verifyExistingArtifacts --configure-on-demand` | Verify existing final JARs without configuring loader builds. |
 | `.\gradlew.bat :clean --configure-on-demand` | Remove current and older build outputs while preserving source, caches, logs, and development clients. |
 
@@ -208,3 +210,19 @@ See the [Gradle build guide](gradle/README.md) for the build script layout, targ
 ## License
 
 PackForge is licensed under the [MIT License](LICENSE).
+
+
+### Experimental block atlas paging
+
+PackForge 1.4.3 includes block terrain adapters derived from Teenkung123's ResourcePackUnbounded. Block atlas paging is off by default. Enable it in Large Atlas Fixer and restart. Select OpenGL explicitly, or choose native Vulkan in Minecraft 26.4. Restart after changing the backend. Paging stays disabled if Minecraft falls back to a different device backend. Sodium includes the Fabric modules needed by this feature. The full Fabric API is optional. Paging requires shaders off and a tested combination below. Other versions keep the standard atlas path.
+
+| Minecraft | Fabric Loader | Full Fabric API if installed | Sodium |
+| --- | --- | --- | --- |
+| 26.3 | 0.19.3 or 0.19.5 | 0.160.5, 0.160.6, 0.160.7 or 0.161.0 | 0.9.2 |
+| 26.4 | 0.20.0 or 0.20.1 | 0.169.2 or 0.169.3 | 0.9.4 |
+
+External ResourcePackUnbounded retains ownership. Other renderers, unrecognized mods, Iris, forced backends, VulkanMod and other loader/version combinations are excluded. Mod Menu is allowed. Custom shaders or renderers that bind the original atlas directly are outside this compatibility scope.
+
+During a reload, Minecraft prepares the effective pack stack while the old manager remains active. If the new block atlas exceeds the paging budget, PackForge keeps the previous selection and rendered generation and shows a warning. Reduce the pack or undo the edits before retrying. In-place file changes remain on disk. Initial startup has no previous generation to restore. This check cannot prevent a driver allocation failure or roll back unrelated errors during application.
+
+Item and particle atlases follow their existing paths. Physical pages coexist in GPU memory. Paging can address the maximum texture dimension. The planner budgets 128 MiB of estimated block page textures per generation, and limits estimated new, active and retiring generations together to 256 MiB during reload. Driver overhead, unrelated textures and temporary decode buffers consume additional memory. Certain oversized static vanilla cube textures can be reduced by powers of two while preserving aspect ratio. The client log identifies each resize. Animated textures, shader companions and custom sprite implementations are outside that fallback.

@@ -60,7 +60,6 @@ class ReloadFeedbackSnapshotTest {
 			config.reloadOptimizerEnabled, false, false, false, false, false, false, plan.enabled(PackForgeCapability.LOADING_STATUS_OVERLAY), false, false,
 			false, false, false, 64, false, false, false, false, false, false,
 			false, false, 128, false, 128, false, 256, Set.of(), false, 2,
-			false, false, false, false, false, false, false, 1, 4, true,
-			false, false, false, false, 1, false, 128, plan);
+			false, false, false, 1, false, 128, plan);
 	}
 }

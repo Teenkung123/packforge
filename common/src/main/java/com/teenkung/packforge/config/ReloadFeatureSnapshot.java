@@ -1,6 +1,5 @@
 package com.teenkung.packforge.config;
 
-import com.teenkung.packforge.startup.StartupTimings;
 
 import java.util.Set;
 
@@ -45,17 +44,6 @@ public record ReloadFeatureSnapshot(
 	boolean experimentalAtlasSplitConfigured,
 	boolean atlasSplitFallbackToDownscale,
 	boolean atlasSplitDiagnostics,
-	boolean startupOptimizerEnabled,
-	boolean startupTimingsEnabled,
-	boolean startupStatusOverlayEnabled,
-	boolean startupExecutorTuningEnabled,
-	int startupWorkerThreads,
-	int startupThreadPriority,
-	boolean startupSkipWithSmoothBoot,
-	boolean startupAsyncDataParsingEnabled,
-	boolean startupAsyncClassScanEnabled,
-	boolean startupAsyncFontAtlasEnabled,
-	boolean startupTimingActiveAtStart,
 	int workerBudget,
 	boolean resourceReadReuseEnabled,
 	int optimizationMemoryMiB,
@@ -71,8 +59,6 @@ public record ReloadFeatureSnapshot(
 		atlasMipBatchSize = positive(atlasMipBatchSize);
 		atlasCapPx = positive(atlasCapPx);
 		atlasRetryMaxAttempts = positive(atlasRetryMaxAttempts);
-		startupWorkerThreads = Math.max(0, startupWorkerThreads);
-		startupThreadPriority = Math.max(Thread.MIN_PRIORITY, Math.min(Thread.MAX_PRIORITY, startupThreadPriority));
 		workerBudget = boundedWorkerBudget(workerBudget, Runtime.getRuntime().availableProcessors());
 	}
 
@@ -111,16 +97,6 @@ public record ReloadFeatureSnapshot(
 		boolean atlasSplit = FeatureFlags.experimentalAtlasSplitConfigured();
 		boolean atlasSplitFallback = FeatureFlags.atlasSplitFallbackToDownscale();
 		boolean atlasSplitDiagnostics = FeatureFlags.atlasSplitDiagnostics();
-		boolean startupOptimizer = plan.enabled(PackForgeCapability.STARTUP_OPTIMIZER);
-		boolean startupTimings = plan.enabled(PackForgeCapability.STARTUP_TIMINGS);
-		boolean startupStatus = plan.enabled(PackForgeCapability.STARTUP_STATUS_OVERLAY);
-		boolean startupExecutor = plan.enabled(PackForgeCapability.STARTUP_EXECUTOR_TUNING);
-		int startupWorkers = FeatureFlags.startupWorkerThreads();
-		int startupPriority = FeatureFlags.startupThreadPriority();
-		boolean startupSkipSmoothBoot = FeatureFlags.startupSkipWithSmoothBoot();
-		boolean startupData = plan.enabled(PackForgeCapability.STARTUP_ASYNC_DATA);
-		boolean startupClassScan = plan.enabled(PackForgeCapability.STARTUP_ASYNC_CLASS_SCAN);
-		boolean startupFontAtlas = plan.enabled(PackForgeCapability.STARTUP_ASYNC_FONT_ATLAS);
 		return new ReloadFeatureSnapshot(
 			reloadOptimizer,
 			largeAtlasFixer,
@@ -155,18 +131,7 @@ public record ReloadFeatureSnapshot(
 			atlasSplit,
 			atlasSplitFallback,
 			atlasSplitDiagnostics,
-			startupOptimizer,
-			startupTimings,
-			startupStatus,
-			startupExecutor,
-			startupWorkers,
-			startupPriority,
-			startupSkipSmoothBoot,
-			startupData,
-			startupClassScan,
-			startupFontAtlas,
-			startupTimings && StartupTimings.isActive(),
-			boundedWorkerBudget(startupWorkers, Runtime.getRuntime().availableProcessors()),
+			Runtime.getRuntime().availableProcessors(),
 			plan.enabled(PackForgeCapability.RESOURCE_READ_REUSE),
 			FeatureFlags.optimizationMemoryMiB(),
 			plan
@@ -174,7 +139,7 @@ public record ReloadFeatureSnapshot(
 	}
 
 	public boolean statusTrackingEnabled() {
-		return loadingStatusOverlayEnabled || startupStatusOverlayEnabled || reloadSummaryToastEnabled || externalFeedbackEnabled();
+		return loadingStatusOverlayEnabled || reloadSummaryToastEnabled || externalFeedbackEnabled();
 	}
 
 	public boolean externalFeedbackEnabled() {
@@ -184,7 +149,7 @@ public record ReloadFeatureSnapshot(
 	}
 
 	public boolean detailedTaskTelemetryEnabled() {
-		return reloadListenerTimingsEnabled || startupTimingActiveAtStart;
+		return reloadListenerTimingsEnabled;
 	}
 
 	public boolean taskExecutorWrappingEnabled() {

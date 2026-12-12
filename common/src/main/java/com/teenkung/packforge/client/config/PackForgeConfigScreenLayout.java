@@ -1,25 +1,18 @@
 package com.teenkung.packforge.client.config;
 
-/**
- * Minecraft-independent layout policy shared by the paged legacy config
- * screens. The fixed header and footer bands stay clear of option rows even
- * when Minecraft selects a large GUI scale for a small window.
- */
+/** Widths for the label, editor and reset button in legacy native scrolling lists. */
 public final class PackForgeConfigScreenLayout {
-	private static final int CONTENT_TOP = 58;
-	private static final int ROW_HEIGHT = 28;
-	private static final int NAVIGATION_OFFSET = 60;
-	private static final int ERROR_OFFSET = 86;
-	private static final int MAXIMUM_PAGE_SIZE = 7;
-
-	public static int pageSize(int screenHeight) {
-		return pageSize(screenHeight, false);
+	public static int rowWidth(int screenWidth) {
+		int compactWidth = Math.min(280, Math.max(1, screenWidth - 40));
+		return Math.min(760, Math.max(compactWidth, screenWidth - 80));
 	}
 
-	public static int pageSize(int screenHeight, boolean reserveErrorBand) {
-		int contentBottom = screenHeight - (reserveErrorBand ? ERROR_OFFSET : NAVIGATION_OFFSET);
-		int availableHeight = Math.max(ROW_HEIGHT, contentBottom - CONTENT_TOP);
-		return Math.max(1, Math.min(MAXIMUM_PAGE_SIZE, availableHeight / ROW_HEIGHT));
+	public static int controlWidth(int rowWidth, boolean listEditor) {
+		return Math.min(listEditor ? 180 : 120, Math.max(48, rowWidth / 3));
+	}
+
+	public static int labelWidth(int rowWidth, int controlWidth) {
+		return Math.max(1, Math.min(260, rowWidth - controlWidth - 72));
 	}
 
 	private PackForgeConfigScreenLayout() {}

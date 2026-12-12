@@ -47,14 +47,7 @@
         "ATLAS_DECODE_BATCHING",
         "MODEL_PARSE_BATCHING",
         "MODEL_PARSE_TIMINGS",
-        "ATLAS_RETRY",
-        "STARTUP_OPTIMIZER",
-        "STARTUP_TIMINGS",
-        "STARTUP_STATUS_OVERLAY",
-        "STARTUP_EXECUTOR_TUNING",
-        "STARTUP_ASYNC_DATA",
-        "STARTUP_ASYNC_CLASS_SCAN",
-        "STARTUP_ASYNC_FONT_ATLAS"
+        "ATLAS_RETRY"
       ],
       "platforms": {
         "forge": {
@@ -105,28 +98,21 @@
         "ATLAS_DECODE_BATCHING",
         "MODEL_PARSE_BATCHING",
         "MODEL_PARSE_TIMINGS",
-        "ATLAS_RETRY",
-        "STARTUP_OPTIMIZER",
-        "STARTUP_TIMINGS",
-        "STARTUP_STATUS_OVERLAY",
-        "STARTUP_EXECUTOR_TUNING",
-        "STARTUP_ASYNC_DATA",
-        "STARTUP_ASYNC_CLASS_SCAN",
-        "STARTUP_ASYNC_FONT_ATLAS"
+        "ATLAS_RETRY"
       ],
       "platforms": {
         "fabric": {
-          "maxArtifactBytes": 500000,
+          "maxArtifactBytes": 1250000,
           "maturity": "stable",
           "versionSuffix": "",
-          "loaderVersion": "0.19.5",
-          "loaderDependency": ">=0.19.5",
+          "loaderVersion": "0.18.6",
+          "loaderDependency": ">=0.18.6",
           "fabricApiVersion": "0.145.1+26.1",
           "minecraftDependency": ">=26.1 <=26.3",
           "mappingMode": "official",
           "accessWidener": "versions/mc26/fabric/src/main/resources/packforge.accesswidener",
-          "fabricMixinVersion": "0.17.4+mixin.0.8.7",
-          "mixinExtras": {"provider": "loader", "version": "0.5.5"},
+          "fabricMixinVersion": "0.17.0+mixin.0.8.7",
+          "mixinExtras": {"provider": "loader", "version": "0.5.3"},
           "modMenuVersion": "18.0.0-alpha.8",
           "modMenuEntrypoint": true
         },
@@ -137,6 +123,132 @@
           "version": "26.1.0.1-beta",
           "versionRange": "[26.1.0.1-beta,26.4)",
           "minecraftVersionRange": "[26.1,26.3]"
+        }
+      }
+    },
+    {
+      "key": "mc26_4",
+      "taskSuffix": "Mc26_4",
+      "minecraftVersion": "26.4",
+      "artifactMinecraft": "26.4",
+      "gameVersions": ["26.4"],
+      "apiAdapter": "mc26",
+      "javaVersion": 25,
+      "mixinCompatibility": "JAVA_21",
+      "legacyApi": false,
+      "packMetadata": {
+        "schema": "range",
+        "minFormat": [104, 0],
+        "maxFormat": [104, 0]
+      },
+      "mixinConfigs": {
+        "main": "packforge.fabric.mixins.json",
+        "client": "packforge.fabric.client.mixins.json"
+      },
+      "capabilities": [
+        "RESOURCE_PACK_INDEX",
+        "RESOURCE_READ_REUSE",
+        "ZIP_READ_POOL",
+        "LOADER_TIMINGS",
+        "RELOAD_LISTENER_TIMINGS",
+        "SHADER_STALL_DIAGNOSTICS",
+        "IMMEDIATELY_FAST_FONT_ATLAS_COMPAT",
+        "LOADING_STATUS_OVERLAY",
+        "LOADING_FADE_CONTROL",
+        "RELOAD_SUMMARY_TOAST",
+        "MODEL_UV_TRANSPARENCY_CLAMP",
+        "FONT_RELOAD_DIAGNOSTICS",
+        "FONT_PROVIDER_PRESELECTION",
+        "ATLAS_PHASE_TIMINGS",
+        "ATLAS_MIP_PARALLEL",
+        "ATLAS_DECODE_BATCHING",
+        "MODEL_PARSE_BATCHING",
+        "MODEL_PARSE_TIMINGS",
+        "ATLAS_RETRY"
+      ],
+      "platforms": {
+        "fabric": {
+          "maxArtifactBytes": 1250000,
+          "maturity": "stable",
+          "versionSuffix": "",
+          "loaderVersion": "0.18.6",
+          "loaderDependency": ">=0.18.6",
+          "fabricApiVersion": "0.169.3+26.4",
+          "minecraftDependency": "=26.4",
+          "mappingMode": "official",
+          "accessWidener": "versions/mc26/fabric/src/main/resources/packforge.accesswidener",
+          "fabricMixinVersion": "0.17.0+mixin.0.8.7",
+          "mixinExtras": {"provider": "loader", "version": "0.5.3"},
+          "modMenuVersion": "22.0.0-rc.1",
+          "modMenuEntrypoint": true
+        },
+        "forge": {
+          "maxArtifactBytes": 825000,
+          "maturity": "stable",
+          "versionSuffix": "",
+          "version": "26.4-67.0.0",
+          "versionRange": "[67.0.0,68)",
+          "minecraftVersionRange": "[26.4]"
+        },
+        "neoforge": {
+          "maxArtifactBytes": 500000,
+          "maturity": "stable",
+          "versionSuffix": "",
+          "version": "26.4.0.4-beta",
+          "mixinExtras": {"provider": "loader", "version": "0.5.5"},
+          "versionRange": "[26.4.0.4-beta,26.5)",
+          "minecraftVersionRange": "[26.4]"
+        }
+      }
+    },
+    {
+      "key": "mc26_3",
+      "taskSuffix": "Mc26_3",
+      "minecraftVersion": "26.3",
+      "artifactMinecraft": "26.3",
+      "gameVersions": ["26.3"],
+      "apiAdapter": "mc26",
+      "javaVersion": 25,
+      "mixinCompatibility": "JAVA_21",
+      "legacyApi": false,
+      "packMetadata": {
+        "schema": "range",
+        "minFormat": [97, 1],
+        "maxFormat": [97, 1]
+      },
+      "mixinConfigs": {
+        "main": "packforge.fabric.mixins.json",
+        "client": "packforge.fabric.client.mixins.json"
+      },
+      "capabilities": [
+        "RESOURCE_PACK_INDEX",
+        "RESOURCE_READ_REUSE",
+        "ZIP_READ_POOL",
+        "LOADER_TIMINGS",
+        "RELOAD_LISTENER_TIMINGS",
+        "SHADER_STALL_DIAGNOSTICS",
+        "IMMEDIATELY_FAST_FONT_ATLAS_COMPAT",
+        "LOADING_STATUS_OVERLAY",
+        "LOADING_FADE_CONTROL",
+        "RELOAD_SUMMARY_TOAST",
+        "MODEL_UV_TRANSPARENCY_CLAMP",
+        "FONT_RELOAD_DIAGNOSTICS",
+        "FONT_PROVIDER_PRESELECTION",
+        "ATLAS_PHASE_TIMINGS",
+        "ATLAS_MIP_PARALLEL",
+        "ATLAS_DECODE_BATCHING",
+        "MODEL_PARSE_BATCHING",
+        "MODEL_PARSE_TIMINGS",
+        "ATLAS_RETRY"
+      ],
+      "platforms": {
+        "forge": {
+          "maxArtifactBytes": 825000,
+          "maturity": "stable",
+          "versionSuffix": "",
+          "version": "26.3-66.1.11",
+          "versionRange": "[66.1.11,67)",
+          "minecraftVersionRange": "[26.3]"
         }
       }
     },
@@ -179,7 +291,7 @@
       ],
       "platforms": {
         "fabric": {
-          "maxArtifactBytes": 400000,
+          "maxArtifactBytes": 410000,
           "maturity": "beta",
           "versionSuffix": "-beta.1",
           "loaderVersion": "0.19.2",
@@ -248,7 +360,7 @@
       ],
       "platforms": {
         "fabric": {
-          "maxArtifactBytes": 400000,
+          "maxArtifactBytes": 410000,
           "maturity": "beta",
           "versionSuffix": "-beta.1",
           "loaderVersion": "0.19.2",
@@ -317,7 +429,7 @@
       ],
       "platforms": {
         "fabric": {
-          "maxArtifactBytes": 400000,
+          "maxArtifactBytes": 410000,
           "maturity": "beta",
           "versionSuffix": "-beta.1",
           "loaderVersion": "0.19.2",
@@ -400,7 +512,7 @@
           "modMenuEntrypoint": true
         },
         "forge": {
-          "maxArtifactBytes": 720000,
+          "maxArtifactBytes": 725000,
           "maturity": "beta",
           "versionSuffix": "-beta.1",
           "version": "1.21.11-61.0.1",

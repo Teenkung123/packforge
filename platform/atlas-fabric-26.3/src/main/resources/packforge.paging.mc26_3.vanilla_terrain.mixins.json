@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.teenkung.packforge.paging.internal.mc26_3.mixin.vanilla.terrain",
+  "plugin": "com.teenkung.packforge.paging.internal.mc26_3.fabric.FabricResourcePackUnboundedMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SectionBufferBuilderPackMixin",
+    "SectionCompilerMixin",
+    "SectionCompilerResultsMixin",
+    "CompiledSectionMeshMixin",
+    "LevelRendererMixin",
+    "ChunkSectionsToRenderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

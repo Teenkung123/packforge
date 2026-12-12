@@ -26,6 +26,14 @@ class PackForgeConfigScreenModelTest {
 	);
 
 	@Test
+	void experimentalPagingRequiresOptInEvenWhenAvailable() {
+		var cfg = new PackForgeConfig.Cfg();
+		assertFalse(cfg.experimentalBlockAtlasPaging);
+		assertTrue(PackForgeConfigScreenModel.recommendedChanges(cfg, PackForgeConfigScreenModel.allOptions())
+			.stream().noneMatch(change -> change.option().id().equals("experimental_block_atlas_paging")));
+	}
+
+	@Test
 	void legacyProfileShowsOnlyEffectiveReloadOptions() {
 		List<PackForgeConfigScreenModel.OptionSpec> options = PackForgeConfigScreenModel.availableOptions(LEGACY);
 
@@ -43,7 +51,7 @@ class PackForgeConfigScreenModelTest {
 			.toList();
 
 		assertTrue(identifiers.contains("atlas_cap"));
-		assertTrue(identifiers.contains("startup_optimizer"));
+		assertFalse(identifiers.stream().anyMatch(id -> id.startsWith("startup_")));
 		assertFalse(identifiers.stream().anyMatch(identifier -> identifier.contains("split")));
 	}
 
@@ -167,9 +175,6 @@ class PackForgeConfigScreenModelTest {
 		source.fontBitmapProviderCacheEnabled = true;
 		source.loaderTimingsEnabled = true;
 		source.shaderApplyStallDiagnosticsEnabled = true;
-		source.startupExecutorTuningEnabled = true;
-		source.startupWorkerThreads = 2;
-		source.startupThreadPriority = 7;
 		source.largeAtlasFixerEnabled = false;
 		source.atlasCapEnabled = true;
 		source.atlasCapPx = 512;
@@ -188,7 +193,7 @@ class PackForgeConfigScreenModelTest {
 		assertThrows(UnsupportedOperationException.class, () -> preview.clear());
 		assertEquals(List.of("reload_optimizer", "loader_index", "loader_zip_pool", "resource_read_reuse",
 			"font_provider_selection", "font_bitmap_cache", "loader_timings", "shader_stall_diagnostics",
-			"cpu_mip_preparation", "startup_executor_tuning"), preview.stream().map(change -> change.option().id()).toList());
+			"cpu_mip_preparation"), preview.stream().map(change -> change.option().id()).toList());
 		PackForgeConfigDraft draft = new PackForgeConfigDraft(source);
 		for (var change : preview) change.apply(draft.working());
 		assertTrue(draft.dirty());
@@ -197,7 +202,6 @@ class PackForgeConfigScreenModelTest {
 		assertTrue(draft.working().loaderIndexEnabled);
 		assertTrue(draft.working().fontPrepareProviderSelectionEnabled);
 		assertFalse(draft.working().fontBitmapProviderCacheEnabled);
-		assertFalse(draft.working().startupExecutorTuningEnabled);
 		assertFalse(draft.working().largeAtlasFixerEnabled);
 		assertTrue(draft.working().atlasCapEnabled);
 		assertEquals(512, draft.working().atlasCapPx);
@@ -205,8 +209,6 @@ class PackForgeConfigScreenModelTest {
 		assertTrue(draft.working().loadingScreenFadeOutDisabled);
 		assertFalse(draft.working().loadingStatusOverlayEnabled);
 		assertTrue(draft.working().atlasMipParallelEnabled);
-		assertEquals(2, draft.working().startupWorkerThreads);
-		assertEquals(7, draft.working().startupThreadPriority);
 		assertTrue(PackForgeConfigScreenModel.recommendedChanges(draft.working(), options).isEmpty());
 		draft.discard();
 		assertTrue(PackForgeConfigScreenModel.sameValues(source, draft.working()));
@@ -244,7 +246,7 @@ class PackForgeConfigScreenModelTest {
 		PackForgeConfig.Cfg cfg = new PackForgeConfig.Cfg();
 		var plan = OptimizationPlan.create(cfg, EnumSet.allOf(PackForgeCapability.class), "mc26_1_to_26_2",
 			new OptimizationCompatibility.State(false, false, false));
-		var proxies = Set.of("reload_optimizer", "large_atlas_fixer", "atlas_retry_disable_with_iris", "startup_skip_smooth_boot");
+		var proxies = Set.of("experimental_block_atlas_paging", "reload_optimizer", "large_atlas_fixer", "atlas_retry_disable_with_iris");
 		for (var option : PackForgeConfigScreenModel.allOptions()) {
 			var decision = PackForgeConfigScreenModel.optimizationDecision(plan, option);
 			if (!(option instanceof PackForgeConfigScreenModel.BooleanOption) || proxies.contains(option.id())) {
@@ -264,7 +266,7 @@ class PackForgeConfigScreenModelTest {
 		var quickPack = OptimizationPlan.create(cfg, EnumSet.allOf(PackForgeCapability.class), "mc26_1_to_26_2",
 			new OptimizationCompatibility.State(true, false, false));
 		var missingPreviously = Set.of("atlas_retry", "font_reload_diagnostics", "atlas_phase_timings",
-			"model_parse_timings", "startup_async_data", "startup_async_font_atlas", "startup_status_overlay");
+			"model_parse_timings");
 		for (var option : PackForgeConfigScreenModel.allOptions()) {
 			if (!missingPreviously.contains(option.id())) continue;
 			var decision = PackForgeConfigScreenModel.optimizationDecision(quickPack, option);
@@ -287,7 +289,7 @@ class PackForgeConfigScreenModelTest {
 		var rrls = OptimizationPlan.create(cfg, EnumSet.allOf(PackForgeCapability.class), "mc26_1_to_26_2",
 			new OptimizationCompatibility.State(true, true, false));
 		for (var option : PackForgeConfigScreenModel.allOptions()) {
-			if (!Set.of("loading_status_overlay", "loading_fade_out_disabled", "startup_status_overlay").contains(option.id())) continue;
+			if (!Set.of("loading_status_overlay", "loading_fade_out_disabled").contains(option.id())) continue;
 			var decision = PackForgeConfigScreenModel.optimizationDecision(rrls, option);
 			assertNotNull(decision, option.id());
 			assertTrue(decision.requested(), option.id());

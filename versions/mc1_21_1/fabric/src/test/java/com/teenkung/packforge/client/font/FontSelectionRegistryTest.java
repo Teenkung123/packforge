@@ -119,8 +119,7 @@ class FontSelectionRegistryTest {
 			true, false, false, false, false, false, false, false, false, false,
 			false, false, false, 1, false, false, false, false, true, false,
 			false, false, 1, false, 1, false, 16, Set.of(), false, 1,
-			false, false, false, false, false, false, false, 0, Thread.NORM_PRIORITY, true,
-			false, false, false, false, 1, false, 128, OptimizationPlan.capture(PackForgeConfig.get())
+			false, false, false, 1, false, 128, OptimizationPlan.capture(PackForgeConfig.get())
 		);
 	}
 

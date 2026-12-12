@@ -29,6 +29,19 @@ def replacements = [
 	[before: 'packforge$batchModels', after: 'packforge$batch', enabled: adapter == 'mc1_21_4'],
 	[before: 'packforge$batchModels', after: 'packforge$loadModels', enabled: adapter in ['mc1_21_8', 'mc1_21_11']]
 ]
+// Minecraft 26.4 moved pointer state into GuiGraphicsExtractor and encapsulated widget visibility.
+if (target.minecraftVersion == '26.4') {
+	[
+		'addRenderableOnly(': 'addRenderableWidget(',
+		'graphics, mouseX, mouseY, tickProgress)': 'graphics)',
+		'graphics, int mouseX, int mouseY, boolean hovered, float tickProgress)': 'graphics, boolean hovered)',
+		'graphics, int mouseX, int mouseY, float tickProgress, CallbackInfo ci)': 'graphics, CallbackInfo ci)',
+		'.visible = false': '.setVisible(false)',
+		'.visible = true': '.setVisible(true)',
+		'widget.visible': 'widget.isVisible()',
+		'!this.packforge$configButton.visible': '!this.packforge$configButton.isVisible()'
+	].each { before, after -> replacements << [before: before, after: after, enabled: true] }
+}
 replacements.findAll { it.enabled }.each { replacement ->
 	stonecutterBuild.replacements.string(true) { spec ->
 		spec.replace(replacement.before, replacement.after)
@@ -44,7 +57,9 @@ def clientGroups = []
 if (adapter != 'mc1_20_1') {
 	clientGroups += 'all/client'
 }
-if (adapter != 'mc26') {
+if (adapter == 'mc26') {
+	clientGroups += 'mc26/client'
+} else {
 	clientGroups += 'legacy/client'
 }
 if (adapter.startsWith('mc1_21_')) {

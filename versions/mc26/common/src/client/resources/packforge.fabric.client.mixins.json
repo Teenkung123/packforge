@@ -22,9 +22,7 @@
 		"model.FaceBakeryMixin",
 		"model.ModelManagerMixin",
 		"options.OptionsMixin",
-		"startup.GuiStartupMixin",
-		"startup.MainStartupMixin",
-		"startup.MinecraftStartupMixin",
+		"ui.ReloadSummaryToastMixin",
 		"ui.LoadingOverlayMixin",
 		"observe.LoadingOverlayTraceMixin"
 	],

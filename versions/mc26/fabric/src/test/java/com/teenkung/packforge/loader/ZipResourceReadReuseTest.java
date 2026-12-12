@@ -204,8 +204,7 @@ class ZipResourceReadReuseTest {
 	private static ReloadFeatureSnapshot snapshot(boolean enabled) {
 		return new ReloadFeatureSnapshot(false, false, false, false, false, false, false, false, false,
 			false, false, false, false, 1, false, false, false, false, false, false, false, false, 1,
-			false, 1, false, 1, Set.of(), false, 1, false, false, false, false, false, false, false,
-			0, Thread.NORM_PRIORITY, false, false, false, false, false, 1, enabled, 128, OptimizationPlan.capture(PackForgeConfig.get()));
+			false, 1, false, 1, Set.of(), false, 1, false, false, false, 1, enabled, 128, OptimizationPlan.capture(PackForgeConfig.get()));
 	}
 
 	private static final class CustomZip extends ZipFile {

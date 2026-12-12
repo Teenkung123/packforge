@@ -107,8 +107,7 @@ class ReloadProgressStatusTest {
 			true, true, true, false, true, false, true, true, false, false,
 			true, true, true, 64, false, false, false, false, true, false,
 			false, false, 128, false, 128, true, 256, Set.of(), false, 2,
-			false, false, false, false, true, false, true, 1, 4, true,
-			false, false, false, false, 1, false, 128, OptimizationPlan.capture(PackForgeConfig.get())
+			false, false, false, 1, false, 128, OptimizationPlan.capture(PackForgeConfig.get())
 		);
 		ReloadExecutionContext context = ReloadExecutionContext.startForTesting(features);
 		ReloadStatus.start(context);

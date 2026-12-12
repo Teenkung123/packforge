@@ -1,0 +1,18 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.17.16' }
+repositories { mavenCentral(); maven { url = 'https://api.modrinth.com/maven' } }
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    implementation 'net.fabricmc:fabric-loader:0.19.5'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.161.0+26.3'
+    compileOnly 'maven.modrinth:AANobbMI:bAZQdGpg'
+    compileOnly 'maven.modrinth:YL57xq9U:vTN4NRGW'
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+
+tasks.jar { archiveFileName = 'packforge-atlas-fabric-26.3.jar' }
+
+sourceSets.main.java {
+    srcDir '../../common/src/main/java'
+    include 'com/teenkung/packforge/paging/**', 'com/teenkung/packforge/client/config/AtlasPagingAvailability.java'
+}
+tasks.jar { exclude 'com/teenkung/packforge/client/config/AtlasPagingAvailability.class' }

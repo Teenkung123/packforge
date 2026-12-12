@@ -1,0 +1,34 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.19.7' }
+repositories { mavenCentral(); maven { url = 'https://api.modrinth.com/maven' } }
+dependencies {
+    minecraft 'com.mojang:minecraft:26.4'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.169.3+26.4'
+    compileOnly 'maven.modrinth:AANobbMI:Q5eO2uNw'
+    compileOnly 'maven.modrinth:YL57xq9U:vTN4NRGW'
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+
+tasks.jar { archiveFileName = 'packforge-atlas-fabric-26.4.jar' }
+
+sourceSets.main.java {
+    srcDir '../../common/src/main/java'
+    include 'com/teenkung/packforge/paging/**', 'com/teenkung/packforge/client/config/AtlasPagingAvailability.java'
+}
+tasks.jar { exclude 'com/teenkung/packforge/client/config/AtlasPagingAvailability.class' }
+
+sourceSets.main.java.exclude '**/mixin/vanilla/terrain/**', '**/render/PagedSectionCompiler.java', '**/render/PagedMeshAssembler.java', '**/render/PagedChunkRenderPlanner.java'
+
+
+// Compile unchanged sources from the adjacent adapter and prefer the version-specific overrides.
+['java', 'resources'].each { kind ->
+    def overrides = file("src/main/${kind}")
+    def shared = file("../atlas-fabric-26.3/src/main/${kind}")
+    def assembleSources = tasks.register("collectPaging${kind.capitalize()}", Sync) {
+        from(shared) { exclude { entry -> !entry.directory && new File(overrides, entry.relativePath.pathString).isFile() } }
+        from(overrides)
+        into layout.buildDirectory.dir("shared/${kind}")
+    }
+    sourceSets.main[kind].setSrcDirs([assembleSources])
+}
+sourceSets.main.java.srcDir '../../common/src/main/java'

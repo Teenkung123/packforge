@@ -48,3 +48,7 @@ stonecutter {
 
 include 'common', 'verification'
 rootProject.name = 'packforge'
+
+includeBuild('platform/atlas-fabric-26.3') { name = 'packforge-atlas-fabric-26-3' }
+
+includeBuild('platform/atlas-fabric-26.4') { name = 'packforge-atlas-fabric-26-4' }
