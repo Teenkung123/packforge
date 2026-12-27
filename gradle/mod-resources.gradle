@@ -12,6 +12,7 @@ def resourceProperties = [
 	neoforge_version_range: platformConfig.versionRange,
 	main_mixin_config: target.mixinConfigs.main,
 	client_mixin_config: target.mixinConfigs.client,
+	neoforge_icon: target.key == 'mc26_4' ? 'iconFile' : 'logoFile',
 	mixin_compatibility: target.mixinCompatibility
 ].findAll { it.value != null }
 

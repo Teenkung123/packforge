@@ -8,7 +8,7 @@ modId="packforge"
 version="${version}"
 displayName="PackForge"
 displayURL="https://github.com/Teenkung123/packforge"
-logoFile="assets/packforge/icon.png"
+${neoforge_icon}="assets/packforge/icon.png"
 authors="Teenkung123"
 description="Faster pack reloads and atlas overflow recovery for large resource packs."
 

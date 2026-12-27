@@ -67,8 +67,11 @@ The feature can be configured through `config/packforge.json` or PackForge's in-
 
 ## Supported Versions
 
+PackForge 1.4.4 adds Minecraft 26.4.1 support on all three loaders. Use the existing 1.4.3 builds for earlier Minecraft versions.
+
 | Minecraft | Java | Fabric | Forge | NeoForge | Feature level |
 |---|---:|---|---|---|---|
+| 26.4.1 | 25 | Yes | Yes | Yes | Stable, same features as 1.4.3 |
 | 26.4 | 25 | Yes | Yes | Yes | Stable, full feature set |
 | 26.1-26.3 | 25 | Yes | Yes | Yes | Stable, full feature set |
 | 1.21.1 | 21 | Yes | Yes | Yes | Beta, full Reload feature tab |
@@ -85,6 +88,7 @@ PackForge requires the minimum loader versions shown below. Fabric and NeoForge 
 
 | Minecraft | Fabric Loader | Forge | NeoForge |
 |---|---:|---:|---:|
+| 26.4.1 | 0.18.6 | 68.0.0 | 26.4.1.0-beta |
 | 26.4 | 0.18.6 | 67.0.0 | 26.4.0.4-beta |
 | 26.1-26.3 | 0.18.6 | 62.0.0 for 26.1-26.2, 66.1.11 for 26.3 | 26.1.0.1-beta |
 | 1.21.1 | 0.19.2 | 52.0.0 | 21.1.250 |
@@ -199,7 +203,7 @@ Run these commands from the repository root:
 |---|---|
 | `.\gradlew.bat build` | Build, test, and verify all 21 supported artifacts. |
 | `.\gradlew.bat buildAllSupported` | Same full build as `build`. |
-| `.\gradlew.bat :buildTarget -Ppackforge_target=mc26_4 --configure-on-demand` | Build, test, and verify all three Minecraft 26.4 JARs. |
+| `.\gradlew.bat :buildTarget -Ppackforge_target=mc26_4 --configure-on-demand` | Build, test, and verify all three Minecraft 26.4.1 JARs. |
 | `.\gradlew.bat :verifyExistingArtifacts --configure-on-demand` | Verify existing final JARs without configuring loader builds. |
 | `.\gradlew.bat :clean --configure-on-demand` | Remove current and older build outputs while preserving source, caches, logs, and development clients. |
 
@@ -219,6 +223,7 @@ PackForge 1.4.3 includes block terrain adapters derived from Teenkung123's Resou
 | Minecraft | Fabric Loader | Full Fabric API if installed | Sodium |
 | --- | --- | --- | --- |
 | 26.3 | 0.19.3 or 0.19.5 | 0.160.5, 0.160.6, 0.160.7 or 0.161.0 | 0.9.2 |
+| 26.4.1 | 0.20.1 | 0.170.1 | 0.9.4 |
 | 26.4 | 0.20.0 or 0.20.1 | 0.169.2 or 0.169.3 | 0.9.4 |
 
 External ResourcePackUnbounded retains ownership. Other renderers, unrecognized mods, Iris, forced backends, VulkanMod and other loader/version combinations are excluded. Mod Menu is allowed. Custom shaders or renderers that bind the original atlas directly are outside this compatibility scope.

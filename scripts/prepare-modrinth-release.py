@@ -617,6 +617,7 @@ def _write_single_payload(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--registry", type=pathlib.Path, default=pathlib.Path("gradle/minecraft-targets.json"))
+    parser.add_argument("--target", help="Restrict the release to one registry target")
     parser.add_argument("--artifacts", type=pathlib.Path, default=pathlib.Path("build/libs"))
     parser.add_argument("--release-version", default=None)
     parser.add_argument("--write-preview", type=pathlib.Path, default=None)
@@ -629,6 +630,10 @@ def main() -> int:
     parser.add_argument("--matrix", choices=("publish", "targets"), default=None)
     args = parser.parse_args()
     registry = load_registry(args.registry)
+    if args.target is not None:
+        registry["targets"] = [target for target in registry["targets"] if target["key"] == args.target]
+        if not registry["targets"]:
+            raise ValueError(f"unknown release target: {args.target}")
     version = _release_version(args)
     changelog = _changelog(args)
 

@@ -6,7 +6,7 @@ on:
       release_version:
         description: Base PackForge version from gradle.properties
         required: true
-        default: "1.4.3"
+        default: "1.4.4"
       changelog:
         description: Release notes shown on each selected platform
         required: true
@@ -27,6 +27,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  RELEASE_TARGET: mc26_4
 
 jobs:
   release_matrix:
@@ -52,11 +55,11 @@ jobs:
             echo "Requested version $RELEASE_VERSION does not match gradle.properties ($configured_version)."
             exit 1
           fi
-          publish_matrix="$(python scripts/prepare-modrinth-release.py --release-version "$RELEASE_VERSION" --matrix publish)"
+          publish_matrix="$(python scripts/prepare-modrinth-release.py --target "$RELEASE_TARGET" --release-version "$RELEASE_VERSION" --matrix publish)"
           printf 'publish_matrix=%s\n' "$publish_matrix" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build all supported artifacts
+    name: Build Minecraft 26.4.1 artifacts
     needs: release_matrix
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -93,12 +96,12 @@ jobs:
           restore-keys: |
             packforge-nodes-v1-publish-${{ runner.os }}-all-
 
-      - name: Build, test, and verify all artifacts
+      - name: Build, test, and verify the selected target
         run: |
           python -m unittest discover -s scripts -p 'test_prepare_modrinth_release.py' -v
           chmod +x gradlew
           for attempt in 1 2 3; do
-            if ./gradlew buildAllSupported --no-daemon --stacktrace; then
+            if ./gradlew :buildTarget -Ppackforge_target="$RELEASE_TARGET" --configure-on-demand --no-daemon --stacktrace; then
               exit 0
             fi
             if [[ "$attempt" -eq 3 ]]; then
@@ -115,7 +118,7 @@ jobs:
         env:
           RELEASE_VERSION: ${{ inputs.release_version }}
           CHANGELOG: ${{ inputs.changelog }}
-        run: python scripts/prepare-modrinth-release.py --check --release-version "$RELEASE_VERSION" --changelog "$CHANGELOG" --write-preview build/release-preview
+        run: python scripts/prepare-modrinth-release.py --target "$RELEASE_TARGET" --check --release-version "$RELEASE_VERSION" --changelog "$CHANGELOG" --write-preview build/release-preview
 
       - name: Write exact release SHA256SUMS
         shell: bash
@@ -124,7 +127,7 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t artifacts < <(find build/libs -maxdepth 1 -type f -name 'packforge-*.jar' -printf '%f\n' | sort)
-          expected_count="$(python scripts/prepare-modrinth-release.py --release-version "$RELEASE_VERSION" --count-only)"
+          expected_count="$(python scripts/prepare-modrinth-release.py --target "$RELEASE_TARGET" --release-version "$RELEASE_VERSION" --count-only)"
           if [[ "${#artifacts[@]}" -ne "$expected_count" ]]; then
             echo "Expected exactly $expected_count registry-derived release artifacts, found ${#artifacts[@]}."
             printf '%s\n' "${artifacts[@]}"
@@ -182,7 +185,7 @@ jobs:
           set -euo pipefail
           test -f build/libs/SHA256SUMS
           mapfile -t artifacts < <(find build/libs -maxdepth 1 -type f -name 'packforge-*.jar' -printf '%f\n' | sort)
-          expected_count="$(python scripts/prepare-modrinth-release.py --release-version "$RELEASE_VERSION" --count-only)"
+          expected_count="$(python scripts/prepare-modrinth-release.py --target "$RELEASE_TARGET" --release-version "$RELEASE_VERSION" --count-only)"
           if [[ "${#artifacts[@]}" -ne "$expected_count" ]]; then
             echo "Expected exactly $expected_count registry-derived downloaded artifacts, found ${#artifacts[@]}."
             printf '%s\n' "${artifacts[@]}"
@@ -218,6 +221,7 @@ jobs:
             fi
 
             python scripts/prepare-modrinth-release.py \
+              --target "$RELEASE_TARGET" \
               --release-version "$RELEASE_VERSION" \
               --artifact "$artifact_file" \
               --write-payload "$payload_file" \

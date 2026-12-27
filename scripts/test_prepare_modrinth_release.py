@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
@@ -298,12 +299,24 @@ class ReleasePreparationTests(unittest.TestCase):
         )
         self.assertEqual(
             [
-                "packforge-fabric-1.4.1-mc26.4.jar",
-                "packforge-forge-1.4.1-mc26.4.jar",
-                "packforge-neoforge-1.4.1-mc26.4.jar",
+                "packforge-fabric-1.4.1-mc26.4.1.jar",
+                "packforge-forge-1.4.1-mc26.4.1.jar",
+                "packforge-neoforge-1.4.1-mc26.4.1.jar",
             ],
             artifact_names[-3:],
         )
+
+    def test_patch_release_is_limited_to_three_26_4_1_files(self) -> None:
+        command = [sys.executable, str(SCRIPT), "--matrix", "publish", "--target"]
+        rows = json.loads(subprocess.check_output([*command, "mc26_4"], cwd=SCRIPT.parents[1]))["include"]
+        self.assertEqual(["fabric", "forge", "neoforge"], [row["loader"] for row in rows])
+        for row in rows:
+            self.assertEqual(["26.4.1"], row["game_versions"])
+            self.assertEqual("26.4.1", row["minecraft"])
+            self.assertEqual("release", row["release_type"])
+            self.assertEqual("", row["version_suffix"])
+        invalid = subprocess.run([*command, "unknown"], cwd=SCRIPT.parents[1], capture_output=True)
+        self.assertNotEqual(0, invalid.returncode)
 
     def test_forge_loader_classifiers_are_checked(self) -> None:
         registry = fixture_registry(loader="forge")

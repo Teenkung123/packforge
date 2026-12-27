@@ -129,9 +129,9 @@
     {
       "key": "mc26_4",
       "taskSuffix": "Mc26_4",
-      "minecraftVersion": "26.4",
-      "artifactMinecraft": "26.4",
-      "gameVersions": ["26.4"],
+      "minecraftVersion": "26.4.1",
+      "artifactMinecraft": "26.4.1",
+      "gameVersions": ["26.4.1"],
       "apiAdapter": "mc26",
       "javaVersion": 25,
       "mixinCompatibility": "JAVA_21",
@@ -173,31 +173,31 @@
           "versionSuffix": "",
           "loaderVersion": "0.18.6",
           "loaderDependency": ">=0.18.6",
-          "fabricApiVersion": "0.169.3+26.4",
-          "minecraftDependency": "=26.4",
+          "fabricApiVersion": "0.170.1+26.4.1",
+          "minecraftDependency": "=26.4.1",
           "mappingMode": "official",
           "accessWidener": "versions/mc26/fabric/src/main/resources/packforge.accesswidener",
           "fabricMixinVersion": "0.17.0+mixin.0.8.7",
           "mixinExtras": {"provider": "loader", "version": "0.5.3"},
-          "modMenuVersion": "22.0.0-rc.1",
+          "modMenuVersion": "22.0.0-rc.3",
           "modMenuEntrypoint": true
         },
         "forge": {
           "maxArtifactBytes": 825000,
           "maturity": "stable",
           "versionSuffix": "",
-          "version": "26.4-67.0.0",
-          "versionRange": "[67.0.0,68)",
-          "minecraftVersionRange": "[26.4]"
+          "version": "26.4.1-68.0.0",
+          "versionRange": "[68.0.0,69)",
+          "minecraftVersionRange": "[26.4.1]"
         },
         "neoforge": {
           "maxArtifactBytes": 500000,
           "maturity": "stable",
           "versionSuffix": "",
-          "version": "26.4.0.4-beta",
+          "version": "26.4.1.0-beta",
           "mixinExtras": {"provider": "loader", "version": "0.5.5"},
-          "versionRange": "[26.4.0.4-beta,26.5)",
-          "minecraftVersionRange": "[26.4]"
+          "versionRange": "[26.4.1.0-beta,26.5)",
+          "minecraftVersionRange": "[26.4.1]"
         }
       }
     },

@@ -40,13 +40,14 @@ public final class PackForgePagingGate implements net.fabricmc.api.ClientModInit
     private static String unavailableReason() {
         var loader = FabricLoader.getInstance();
         if (loader.isModLoaded("resourcepackunbounded")) return "external ResourcePackUnbounded owns atlas paging";
-        if (!version("minecraft").equals("26.4") || !Set.of("0.20.0", "0.20.1").contains(version("fabricloader"))
+        if (!version("minecraft").equals("26.4.1") || !Set.of("0.20.0", "0.20.1").contains(version("fabricloader"))
                 || !version("sodium").equals("0.9.4+mc26.4"))
-            return "requires Minecraft 26.4, Fabric Loader 0.20.0 or 0.20.1, and Sodium 0.9.4";
+            return "requires Minecraft 26.4.1, Fabric Loader 0.20.0 or 0.20.1, and Sodium 0.9.4";
         // Sodium includes its required Fabric modules. A full API install is optional.
         String modules = switch (version("fabric-api")) {
             case "", "0.169.2+26.4" -> "/packforge-paging-fabric-baseline.properties";
             case "0.169.3+26.4" -> "/packforge-paging-fabric-modules.properties";
+            case "0.170.1+26.4.1" -> "/packforge-paging-fabric-26.4.1.properties";
             default -> null;
         };
         if (modules == null) return "untested Fabric API version";
